@@ -369,3 +369,69 @@ st.markdown("""
 
 </div>
 """, unsafe_allow_html=True)
+
+
+st.markdown("""
+<style>
+
+/* Main page text */
+.stApp {
+    background-color: #F2F6FA;
+    color: #263445;
+}
+
+/* All headings */
+h1, h2, h3, h4 {
+    color: #14532D !important;
+}
+
+/* Main hero title */
+.hero h1 {
+    color: #FFFFFF !important;
+}
+
+.hero h2 {
+    color: #B8F2E6 !important;
+}
+
+/* Paragraph text */
+p {
+    color: #263445 !important;
+}
+
+/* Feature card headings */
+.info-card h3 {
+    color: #008B8B !important;
+}
+
+/* Feature card descriptions */
+.info-card p {
+    color: #263445 !important;
+}
+
+/* Sidebar if used */
+[data-testid="stSidebar"] {
+    background-color: #102A43;
+}
+
+[data-testid="stSidebar"] * {
+    color: #FFFFFF !important;
+}
+
+/* Footer */
+.footer h2 {
+    color: #FFFFFF !important;
+}
+
+.footer p {
+    color: #B8F2E6 !important;
+}
+
+/* Links */
+a {
+    color: #008B8B !important;
+}
+
+</style>
+""", unsafe_allow_html=True)
+
