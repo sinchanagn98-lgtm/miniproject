@@ -1,5 +1,4 @@
 
-
 import streamlit as st
 
 # ==========================================
@@ -389,104 +388,19 @@ st.divider()
 # ==========================================
 
 st.markdown("""
-<h2 style="text-align:center;color:#087E8B;">
-🌱 Benefits of AgriSmart Karnataka
-</h2>
-""", unsafe_allow_html=True)
-
-
-c1, c2, c3 = st.columns(3)
-
-with c1:
-
-    st.markdown("""
-    <div class="benefit-card">
-
-        <h3>🌾 Easy Access</h3>
-
-        <p>
-        Agricultural information available
-        in one platform.
-        </p>
-
-    </div>
-    """, unsafe_allow_html=True)
-
-
-with c2:
-
-    st.markdown("""
-    <div class="benefit-card">
-
-        <h3>🤖 Smart Decisions</h3>
-
-        <p>
-        Helps farmers make better crop
-        and farming decisions.
-        </p>
-
-    </div>
-    """, unsafe_allow_html=True)
-
-
-with c3:
-
-    st.markdown("""
-    <div class="benefit-card">
-
-        <h3>👨‍🌾 Farmer Support</h3>
-
-        <p>
-        Provides useful agricultural
-        resources and assistance.
-        </p>
-
-    </div>
-    """, unsafe_allow_html=True)
-
-
-st.write("")
-st.divider()
-
-
-# ==========================================
-# FOOTER
-# ==========================================
-
-st.markdown("""
-<div class="footer">
-
-<h2>🌾 AgriSmart Karnataka</h2>
-
-<p>Smart Farming | Better Agriculture | Better Future</p>
-
-<p>Empowering Farmers Through Technology</p>
-
-</div>
-""", unsafe_allow_html=True)
-
-# ==========================================
-# PROJECT BENEFITS
-# ==========================================
-import streamlit as st
-
-st.set_page_config(
-    page_title="AgriSmart Karnataka",
-    page_icon="🌾",
-    layout="wide"
-)
-st.markdown("""
 <h2 style="text-align:center; color:#087E8B;">
 🌱 Benefits of AgriSmart Karnataka
 </h2>
 """, unsafe_allow_html=True)
 
+
 # Benefits card styling
+
 st.markdown("""
 <style>
 
 .benefit-box {
-    background-color: #FFFFFF;
+    background-color: #FFFFFF !important;
     padding: 28px 18px;
     border-radius: 16px;
     min-height: 190px;
@@ -515,46 +429,75 @@ st.markdown("""
 c1, c2, c3 = st.columns(3)
 
 with c1:
+
     st.markdown("""
     <div class="benefit-box">
+
         <div class="benefit-title">
             🌾 Easy Access
         </div>
+
         <div class="benefit-description">
             Agricultural information available
             in one platform.
         </div>
+
     </div>
     """, unsafe_allow_html=True)
 
 
 with c2:
+
     st.markdown("""
     <div class="benefit-box">
+
         <div class="benefit-title">
             🤖 Smart Decisions
         </div>
+
         <div class="benefit-description">
             Helps farmers make better crop
             and farming decisions.
         </div>
+
     </div>
     """, unsafe_allow_html=True)
 
 
 with c3:
+
     st.markdown("""
     <div class="benefit-box">
+
         <div class="benefit-title">
             👨‍🌾 Farmer Support
         </div>
+
         <div class="benefit-description">
             Provides useful agricultural
             resources and assistance.
         </div>
+
     </div>
     """, unsafe_allow_html=True)
 
 
 st.write("")
 st.divider()
+
+
+# ==========================================
+# FOOTER
+# ==========================================
+
+st.markdown("""
+<div class="footer">
+
+<h2>🌾 AgriSmart Karnataka</h2>
+
+<p>Smart Farming | Better Agriculture | Better Future</p>
+
+<p>Empowering Farmers Through Technology</p>
+
+</div>
+""", unsafe_allow_html=True)
