@@ -20,7 +20,7 @@ st.markdown("""
 
 /* Main page */
 .stApp {
-    background-color:pink;
+    background-color:white;
     color: #FFFF12;
 }
 
