@@ -150,7 +150,20 @@ CONTACTS = {
         }
     }
 }
+# ==========================================
+# VERIFIED FARMER HELPLINE NUMBERS
+# ==========================================
 
+FARMER_HELP_LINES = {
+    "Karnataka Agriculture Helpline": {
+        "phone": "18004253553",
+        "purpose": "Agriculture problems, farmer schemes and field guidance"
+    },
+    "Government of India Kisan Call Centre": {
+        "phone": "18001801551",
+        "purpose": "Crop advice, pest problems, weather and farming guidance"
+    }
+}
 
 # ==========================================
 # DISPLAY CONTACT DETAILS
