@@ -1,253 +1,251 @@
-import streamlit as st
-import requests
-from datetime import datetime
 
 # ==========================================
-# KARNATAKA DISTRICT & TALUK HELP DESK
+# OFFICIAL KARNATAKA DISTRICT DATABASE
 # ==========================================
 
-# District and Taluk Database
+DISTRICTS = [
+    "Bagalkote", "Ballari", "Belagavi", "Bengaluru Rural",
+    "Bengaluru South", "Bengaluru Urban", "Bidar",
+    "Chamarajanagar", "Chikkaballapura", "Chikkamagaluru",
+    "Chitradurga", "Dakshina Kannada", "Davanagere",
+    "Dharwad", "Gadag", "Hassan", "Haveri", "Kalaburagi",
+    "Kodagu", "Kolar", "Koppal", "Mandya", "Mysuru",
+    "Raichur", "Shivamogga", "Tumakuru", "Udupi",
+    "Uttara Kannada", "Vijayanagara", "Vijayapura", "Yadgir"
+]
 
-DISTRICT_TALUKS = {
-    "Bagalkote": ["Bagalkote", "Badami", "Bilagi", "Guledgudda",
-                  "Hungund", "Ilkal", "Jamkhandi", "Mudhol", "Rabkavi-Banhatti"],
-    "Ballari": ["Ballari", "Kurugodu", "Kampli", "Sandur", "Siruguppa"],
-    "Belagavi": ["Belagavi", "Athani", "Bailhongal", "Chikkodi",
-                 "Gokak", "Hukkeri", "Khanapur", "Kagawad",
-                 "Mudalagi", "Nippani", "Parasgad", "Ramdurg",
-                 "Raybag", "Savadatti", "Kittur"],
-    "Bengaluru Rural": ["Devanahalli", "Doddaballapura",
-                        "Hoskote", "Nelamangala"],
-    "Bengaluru Urban": ["Bengaluru North", "Bengaluru South",
-                        "Bengaluru East", "Anekal", "Yelahanka"],
-    "Bidar": ["Bidar", "Aurad", "Basavakalyan", "Bhalki",
-              "Chitgoppa", "Humnabad", "Kamalnagar"],
-    "Chamarajanagar": ["Chamarajanagar", "Gundlupet",
-                       "Kollegal", "Yelandur"],
-    "Chikkaballapura": ["Chikkaballapura", "Bagepalli",
-                        "Chintamani", "Gauribidanur",
-                        "Gudibanda", "Sidlaghatta"],
-    "Chikkamagaluru": ["Chikkamagaluru", "Kadur", "Koppa",
-                       "Mudigere", "Narasimharajapura",
-                       "Sringeri", "Tarikere", "Ajjampura", "Kalasa"],
-    "Chitradurga": ["Chitradurga", "Challakere", "Hiriyur",
-                    "Holalkere", "Hosadurga", "Molakalmuru"],
-    "Dakshina Kannada": ["Mangaluru", "Bantwal", "Belthangady",
-                         "Kadaba", "Puttur", "Sullia", "Moodabidri",
-                         "Mulki", "Ullal"],
-    "Davanagere": ["Davanagere", "Channagiri", "Harihar",
-                   "Honnali", "Jagalur", "Nyamathi"],
-    "Dharwad": ["Dharwad", "Hubballi", "Kalghatgi",
-                "Kundgol", "Navalgund", "Alnavar", "Annigeri", "Hubballi Rural"],
-    "Gadag": ["Gadag", "Mundargi", "Nargund", "Ron",
-              "Shirahatti", "Gajendragad", "Lakshmeshwar"],
-    "Hassan": ["Hassan", "Alur", "Arkalgud", "Arsikere",
-               "Belur", "Channarayapatna", "Holenarasipura",
-               "Sakleshpur"],
-    "Haveri": ["Haveri", "Byadgi", "Hanagal", "Hirekerur",
-               "Ranebennur", "Savanur", "Shiggaon", "Rattihalli"],
-    "Kalaburagi": ["Kalaburagi", "Afzalpur", "Aland",
-                   "Chincholi", "Chittapur", "Jevargi",
-                   "Sedam", "Kamalapur", "Kalagi",
-                   "Shahabad", "Yedrami"],
-    "Kodagu": ["Madikeri", "Somwarpet", "Virajpet",
-               "Kushalnagar", "Ponnampet"],
-    "Kolar": ["Kolar", "Bangarpet", "Malur",
-              "Mulbagal", "Srinivaspur", "Kolar Gold Fields"],
-    "Koppal": ["Koppal", "Gangavathi", "Kushtagi",
-               "Yelburga", "Kanakagiri", "Karatagi", "Kukanoor"],
-    "Mandya": ["Mandya", "Maddur", "Malavalli",
-               "Nagamangala", "Pandavapura", "Srirangapatna", "Krishnarajpet"],
-    "Mysuru": ["Mysuru", "Hunsur", "Nanjangud",
-               "T Narasipura", "Heggadadevankote",
-               "Periyapatna", "Krishnarajanagara", "Saragur"],
-    "Raichur": ["Raichur", "Devadurga", "Lingsugur",
-                "Manvi", "Sindhanur", "Maski", "Sirwar", "Kavital"],
-    "Ramanagara": ["Ramanagara", "Channapatna",
-                   "Kanakapura", "Magadi"],
-    "Shivamogga": ["Shivamogga", "Bhadravati", "Hosanagara",
-                   "Sagar", "Shikaripura", "Soraba", "Thirthahalli"],
-    "Tumakuru": ["Tumakuru", "Chikkanayakanahalli", "Gubbi",
-                 "Koratagere", "Kunigal", "Madhugiri",
-                 "Pavagada", "Sira", "Tiptur", "Turuvekere"],
-    "Udupi": ["Udupi", "Karkala", "Kundapura",
-              "Byndoor", "Hebri", "Kapoor", "Brahmavara"],
-    "Uttara Kannada": ["Karwar", "Ankola", "Bhatkal",
-                       "Dandeli", "Haliyal", "Honnavar",
-                       "Joida", "Kumta", "Mundgod",
-                       "Siddapur", "Sirsi", "Yellapur"],
-    "Vijayapura": ["Vijayapura", "Basavana Bagewadi",
-                   "Indi", "Muddebihal", "Sindagi",
-                   "Tikota", "Devar Hipparagi",
-                   "Chadchan", "Babaleshwar",
-                   "Talak", "Kolhar", "Nidagundi", "Almel"],
-    "Vijayanagara": ["Hosapete", "Harapanahalli",
-                    "Hagaribommanahalli", "Kotturu",
-                    "Kudligi", "Hoovina Hadagali"],
-    "Yadgir": ["Yadgir", "Shahapur", "Shorapur",
-               "Gurmitkal", "Hunasagi", "Vadagera"]
+# Taluks cross-checked against the Government
+# Local Government Directory for these districts.
+
+VERIFIED_TALUKS = {
+    "Bengaluru Urban": [
+        "Anekal", "Bengaluru East", "Bengaluru North",
+        "Bengaluru South", "Yelahanka"
+    ],
+    "Bengaluru Rural": [
+        "Devanahalli", "Doddaballapura",
+        "Hosakote", "Nelamangala"
+    ],
+    "Bengaluru South": [
+        "Channapatna", "Harohalli",
+        "Kanakapura", "Magadi", "Ramanagara"
+    ],
+    "Dakshina Kannada": [
+        "Bantval", "Beltangadi", "Kadaba",
+        "Mangaluru", "Moodubidire", "Mulki",
+        "Puttur", "Sulya", "Ullala"
+    ],
+    "Chikkamagaluru": [
+        "Ajjampura", "Chikkamagaluru", "Kadur",
+        "Kalasa", "Koppa", "Mudigere",
+        "Narasimharajapura", "Sringeri", "Tarikere"
+    ],
+    "Chikkaballapura": [
+        "Bagepalli", "Chelur", "Chikkaballapura",
+        "Chintamani", "Gauribidanur", "Gudibanda",
+        "Manchenahalli", "Sidlaghatta"
+    ],
+    "Belagavi": [
+        "Athni", "Bailahongala", "Belagavi",
+        "Chikodi", "Gokak", "Hukkeri",
+        "Kagwad", "Khanapur", "Kittur",
+        "Mudalgi", "Nippani", "Ramdurg",
+        "Raybag", "Savadatti", "Yaragatti"
+    ],
+    "Mysuru": [
+        "Heggadadevankote", "Hunsur",
+        "Krishnarajanagara", "Mysuru",
+        "Nanjangud", "Piriyapatna",
+        "Saligrama", "Saraguru",
+        "Tirumakudal-Narsipur"
+    ]
 }
 
-
 # ==========================================
-# VERIFIED AGRICULTURE CONTACTS
+# OFFICIAL AGRICULTURE OFFICE CONTACTS
 # ==========================================
 
 CONTACTS = {
     "Chitradurga": {
-        "District Agriculture Officer": "8277930950",
-        "Chitradurga": "8277930980",
-        "Challakere": "8277930961",
-        "Hiriyur": "8277930996",
-        "Holalkere": "8277931025",
-        "Hosadurga": "8277931038",
-        "Molakalmuru": "8277931049"
+        "District Officer": {
+            "designation": "Joint Director of Agriculture",
+            "phone": "8277930950",
+            "source": "https://chitradurga.nic.in/en/agriculture/"
+        },
+        "Taluks": {
+            "Chitradurga": "8277930980",
+            "Challakere": "8277930961",
+            "Hiriyur": "8277930996",
+            "Holalkere": "8277931025",
+            "Hosadurga": "8277931038",
+            "Molakalmuru": "8277931049"
+        }
     },
 
     "Chikkaballapura": {
-        "District Agriculture Officer": "7259004828",
-        "Bagepalli": "7259004832",
-        "Chikkaballapura": "7259004831",
-        "Chintamani": "7259004833",
-        "Gauribidanur": "7259004835",
-        "Gudibanda": "7259004834",
-        "Sidlaghatta": "7259004836"
+        "District Officer": {
+            "designation": "Joint Director of Agriculture",
+            "phone": "7259004828",
+            "source": "https://chikkaballapur.nic.in/en/agriculture/"
+        },
+        "Taluks": {
+            "Bagepalli": "7259004832",
+            "Chikkaballapura": "7259004831",
+            "Chintamani": "7259004833",
+            "Gauribidanur": "7259004835",
+            "Gudibanda": "7259004834",
+            "Sidlaghatta": "7259004836"
+        }
     },
 
     "Hassan": {
-        "District Agriculture Officer": "8884009697",
-        "Hassan Office": "08172-267158",
-        "Alur": "8884010177",
-        "Alur Office": "08170-218255"
-    },
-
-    "Uttara Kannada": {
-        "District Agriculture Office": "08382-227377",
-        "Additional District Contact": "08382-226367"
+        "District Officer": {
+            "designation": "Joint Director of Agriculture",
+            "phone": "8884009697",
+            "landline": "08172-267158",
+            "email": "jdahassan@yahoo.com",
+            "source": "https://hassan.nic.in/en/agriculture/"
+        },
+        "Taluks": {
+            "Alur": "8884010177"
+        }
     },
 
     "Kodagu": {
-        "District Agriculture Officer": "8277931900",
-        "Madikeri": "8277931904",
-        "Somwarpet": "8277931907",
-        "Virajpet": "8277929456"
+        "District Officer": {
+            "designation": "Joint Director of Agriculture",
+            "phone": "8277931900",
+            "landline": "08272-225732",
+            "email": "jdagrimadikeri@gmail.com",
+            "source": "https://kodagu.nic.in/en/department-of-agriculture/"
+        },
+        "Taluks": {
+            "Madikeri": "8277931904"
+        }
+    },
+
+    "Bengaluru Urban": {
+        "District Officer": {
+            "designation": "Joint Director of Agriculture",
+            "phone": "080-26711594",
+            "source": "https://bengaluruurban.nic.in/en/departments/agriculture-department/"
+        },
+        "Taluks": {}
+    },
+
+    "Bengaluru South": {
+        "District Officer": {
+            "designation": "Joint Director of Agriculture",
+            "phone": "8277932400",
+            "email": "jdarmgm@gmail.com",
+            "source": "https://bengalurusouth.nic.in/en/agriculture-department/"
+        },
+        "Taluks": {
+            "Ramanagara": "8277932404",
+            "Channapatna": "9964347819",
+            "Magadi": "9916464148"
+        }
     }
 }
 
 
 # ==========================================
-# DISTRICT AND TALUK SELECTION
+# DISPLAY CONTACT DETAILS
 # ==========================================
 
-st.subheader("📍 Find Your Agriculture Office")
+st.subheader("📍 Karnataka Agriculture Office Finder")
 
-col1, col2 = st.columns(2)
+district = st.selectbox(
+    "Select District",
+    ["Select District"] + DISTRICTS
+)
 
-with col1:
-    district = st.selectbox(
-        "Select Your District",
-        ["Select District"] + list(DISTRICT_TALUKS.keys())
-    )
+if district != "Select District":
 
-with col2:
-    if district != "Select District":
-        taluk = st.selectbox(
-            "Select Your Taluk",
-            ["Select Taluk"] + DISTRICT_TALUKS[district]
-        )
-    else:
-        taluk = "Select Taluk"
-        st.selectbox(
-            "Select Your Taluk",
-            ["Select District First"],
-            disabled=True
-        )
+    st.success(f"Selected District: {district}")
 
+    district_info = CONTACTS.get(district)
 
-# ==========================================
-# SHOW GOVERNMENT OFFICE DETAILS
-# ==========================================
+    if district_info:
 
-if district != "Select District" and taluk != "Select Taluk":
+        st.markdown("### 🏛️ District Agriculture Office")
 
-    st.divider()
+        officer = district_info["District Officer"]
 
-    st.subheader("🏛️ Government Agriculture Office Details")
+        st.write("**Designation:**", officer["designation"])
+        st.write("**Phone:**", officer["phone"])
 
-    st.success(
-        f"Selected Location: {district} District / {taluk} Taluk"
-    )
+        if "landline" in officer:
+            st.write("**Office Landline:**", officer["landline"])
 
-    district_contacts = CONTACTS.get(district, {})
+        if "email" in officer:
+            st.write("**Email:**", officer["email"])
 
-    # District office contact
-
-    st.markdown("### 📞 District Agriculture Office")
-
-    district_number = district_contacts.get(
-        "District Agriculture Officer"
-    ) or district_contacts.get("District Agriculture Office")
-
-    if district_number:
-        st.write("District Agriculture Officer")
         st.markdown(
-            f"**Contact Number:** [{district_number}]"
-            f"(tel:{district_number})"
+            f"[View Official Contact Source]({officer['source']})"
         )
+
     else:
         st.warning(
-            "District officer's direct number is not yet "
-            "verified in our database."
+            "District-specific agriculture officer contact "
+            "has not yet been verified."
         )
 
-    # Taluk office contact
+    st.markdown("---")
 
-    st.markdown("### 📱 Taluk Agriculture Office")
+    st.markdown("### 📞 Taluk Agriculture Office")
 
-    taluk_number = district_contacts.get(taluk)
+    taluk_list = VERIFIED_TALUKS.get(district)
 
-    if taluk_number:
-        st.write(f"**{taluk} Agriculture Office**")
-        st.markdown(
-            f"**Contact Number:** [{taluk_number}]"
-            f"(tel:{taluk_number})"
+    if taluk_list:
+
+        taluk = st.selectbox(
+            "Select Taluk",
+            ["Select Taluk"] + taluk_list
         )
+
+        if taluk != "Select Taluk":
+
+            taluk_contacts = (
+                district_info.get("Taluks", {})
+                if district_info else {}
+            )
+
+            phone = taluk_contacts.get(taluk)
+
+            if phone:
+                st.success(f"Verified contact for {taluk}")
+                st.markdown(
+                    f"**Phone:** [{phone}](tel:{phone})"
+                )
+            else:
+                st.warning(
+                    f"No verified direct officer number "
+                    f"is currently available for {taluk}."
+                )
+
     else:
         st.info(
-            f"Direct verified contact number for {taluk} "
-            "Taluk is not yet available."
+            "Taluk list needs to be loaded from the latest "
+            "official Local Government Directory."
         )
 
-    # Statewide helpdesk
-
     st.markdown("---")
 
-    st.markdown("### ☎️ Karnataka Farmer Helpline")
+    st.markdown("### 🌐 Official Government Directories")
 
-    st.markdown("""
-    **1800-425-3553**
+    st.markdown(
+        "[Karnataka District Directory](https://karnataka.s3waas.gov.in/)"
+    )
 
-    Raitha Sahayavani – Karnataka Agriculture Department.
+    st.markdown(
+        "[Government Taluk Directory](https://igod.gov.in/sg/KA/E042/organizations)"
+    )
 
-    [📞 Call Farmer Helpline](tel:18004253553)
-    """)
+    st.markdown(
+        "[Panchatantra Employee Contact Directory](https://panchatantra.karnataka.gov.in/USER_MODULE/userLogin/loadContactUs)"
+    )
 
-    # More information
-
-    st.markdown("---")
-
-    st.markdown("### 🌱 More Government Agriculture Information")
-
-    st.markdown("""
-    - [Karnataka Raita Mitra Portal](https://raitamitra.karnataka.gov.in/)
-    - [FRUITS Farmer Registration](https://fruits.karnataka.gov.in/)
-    - [Crop Insurance – Samrakshane](https://samrakshane.karnataka.gov.in/)
-    - [Karnataka Government District Directory](https://karnataka.s3waas.gov.in/)
-    - [eNAM Agricultural Market](https://enam.gov.in/)
-    """)
-
-    st.caption(
-        "Contact details are shown only where verified records "
-        "are available. Please confirm numbers with the official "
-        "department before visiting."
+    st.markdown(
+        "[Karnataka Agriculture Department](https://raitamitra.karnataka.gov.in/)"
     )
