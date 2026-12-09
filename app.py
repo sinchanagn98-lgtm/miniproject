@@ -2,7 +2,13 @@
 # ==========================================
 # PROJECT BENEFITS
 # ==========================================
+import streamlit as st
 
+st.set_page_config(
+    page_title="AgriSmart Karnataka",
+    page_icon="🌾",
+    layout="wide"
+)
 st.markdown("""
 <h2 style="text-align:center; color:#087E8B;">
 🌱 Benefits of AgriSmart Karnataka
