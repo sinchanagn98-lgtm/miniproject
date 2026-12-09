@@ -7,3 +7,10 @@ requests
 joblib
 tensorflow
 pillow
+
+streamlit
+pandas
+requests
+lxml
+beautifulsoup4
+html5lib
