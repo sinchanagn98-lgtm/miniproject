@@ -1,210 +1,214 @@
 
 import streamlit as st
-import requests
-from datetime import datetime
 
 st.set_page_config(
-    page_title="Karnataka Agriculture Support",
+    page_title="AgriSmart Karnataka",
     page_icon="🌾",
     layout="wide"
 )
 
-# Karnataka district list
-DISTRICTS = [
-    "Bagalkote", "Ballari", "Belagavi", "Bengaluru Rural",
-    "Bengaluru Urban", "Bidar", "Chamarajanagar",
-    "Chikkaballapura", "Chikkamagaluru", "Chitradurga",
-    "Dakshina Kannada", "Davanagere", "Dharwad", "Gadag",
-    "Hassan", "Haveri", "Kalaburagi", "Kodagu", "Kolar",
-    "Koppal", "Mandya", "Mysuru", "Raichur", "Ramanagara",
-    "Shivamogga", "Tumakuru", "Udupi", "Uttara Kannada",
-    "Vijayapura", "Vijayanagara", "Yadgir"
-]
-
-# Verified contact records available initially
-CONTACTS = {
-    "Chitradurga": {
-        "District Agriculture Officer": "8277930950",
-        "Chitradurga Taluk Officer": "8277930980",
-        "Challakere Officer": "8277930961",
-        "Hiriyur Officer": "8277930996",
-        "Holalkere Officer": "8277931025",
-        "Hosadurga Officer": "8277931038",
-        "Molakalmuru Officer": "8277931049"
-    },
-    "Uttara Kannada": {
-        "District Agriculture Office": "08382-227377",
-        "Additional Contact": "08382-226367"
-    },
-    "Bengaluru Urban": {
-        "Joint Director of Agriculture": "080-26711594"
-    }
-}
-
-# Header
-st.title("🌾 Karnataka Agricultural Support Services")
-st.write(
-    "Find agricultural assistance, government schemes, "
-    "weather information and farmer support contacts."
-)
-
-st.divider()
-
-# Farmer details
-st.subheader("📍 Select Your Location")
-
-col1, col2 = st.columns(2)
-
-with col1:
-    district = st.selectbox(
-        "Select District",
-        ["Select District"] + DISTRICTS
-    )
-
-with col2:
-    taluk = st.text_input(
-        "Enter Your Taluk",
-        placeholder="Example: Hassan, Belur, Arsikere"
-    )
-
-if district != "Select District":
-    st.success(f"Selected District: {district}")
-
-    st.subheader("📞 Agricultural Support Contacts")
-
-    district_contacts = CONTACTS.get(district, {})
-
-    if district_contacts:
-        for designation, number in district_contacts.items():
-            st.write(f"**{designation}:** {number}")
-    else:
-        st.info(
-            "District-specific verified officer numbers "
-            "are not available in this initial database."
-        )
-
-    st.markdown(
-        "[Find official district agriculture information]"
-        "(https://raitamitra.karnataka.gov.in/)"
-    )
-
-    st.markdown(
-        "[Karnataka Panchatantra employee/contact directory]"
-        "(https://panchatantra.karnataka.gov.in/USER_MODULE/userLogin/loadContactUs)"
-    )
-
-    st.divider()
-
-    # Weather
-    st.subheader("🌦️ Live Weather Information")
-
-    st.write("Enter the latitude and longitude of your area.")
-
-    c1, c2 = st.columns(2)
-
-    with c1:
-        latitude = st.number_input(
-            "Latitude",
-            value=13.0033,
-            format="%.4f"
-        )
-
-    with c2:
-        longitude = st.number_input(
-            "Longitude",
-            value=76.1004,
-            format="%.4f"
-        )
-
-    if st.button("Get Live Weather"):
-        try:
-            url = "https://api.open-meteo.com/v1/forecast"
-
-            params = {
-                "latitude": latitude,
-                "longitude": longitude,
-                "current": "temperature_2m,relative_humidity_2m,"
-                           "precipitation,wind_speed_10m",
-                "timezone": "Asia/Kolkata"
-            }
-
-            response = requests.get(
-                url,
-                params=params,
-                timeout=15
-            )
-            response.raise_for_status()
-
-            weather = response.json()["current"]
-
-            a, b, c, d = st.columns(4)
-
-            a.metric(
-                "Temperature",
-                f"{weather['temperature_2m']} °C"
-            )
-
-            b.metric(
-                "Humidity",
-                f"{weather['relative_humidity_2m']}%"
-            )
-
-            c.metric(
-                "Rainfall",
-                f"{weather['precipitation']} mm"
-            )
-
-            d.metric(
-                "Wind Speed",
-                f"{weather['wind_speed_10m']} km/h"
-            )
-
-        except Exception as e:
-            st.error(f"Unable to fetch weather: {e}")
-
-    st.divider()
-
-# Farmer helpline
-st.subheader("☎️ Karnataka Farmer Helpline")
-
+# ---------- DESIGN ----------
 st.markdown("""
-### 1800-425-3553
-
-Agriculture Department – Raitha Sahayavani Kendra.
-
-Contact the helpline for agricultural problems and scheme-related information.
-""")
-
-st.divider()
-
-# Government schemes
-st.subheader("🏛️ Government Agricultural Services")
-
-services = {
-    "Farmer Registration – FRUITS":
-        "https://fruits.karnataka.gov.in/",
-    "Crop Insurance – Samrakshane":
-        "https://samrakshane.karnataka.gov.in/",
-    "Agriculture Services – K-KISAN":
-        "https://kkisan.karnataka.gov.in/",
-    "Agriculture Department – Raita Mitra":
-        "https://raitamitra.karnataka.gov.in/",
-    "Agricultural Market Prices – eNAM":
-        "https://enam.gov.in/",
-    "PM-KISAN":
-        "https://pmkisan.gov.in/"
+<style>
+.stApp {
+    background-color: #f4f8f1;
 }
+.hero {
+    background: linear-gradient(120deg, #124b2b, #36834b);
+    padding: 40px 30px;
+    border-radius: 18px;
+    color: white;
+    text-align: center;
+}
+.hero h1 {
+    font-size: 42px;
+    color: white;
+}
+.hero p {
+    font-size: 18px;
+    color: white;
+}
+.feature {
+    background: white;
+    padding: 22px;
+    border-radius: 15px;
+    border: 1px solid #dce8d8;
+    min-height: 180px;
+}
+.feature h3 {
+    color: #216b35;
+}
+</style>
+""", unsafe_allow_html=True)
 
-for name, link in services.items():
-    st.markdown(f"- [{name}]({link})")
+# ---------- SIDEBAR ----------
+st.sidebar.title("🌾 AgriSmart Karnataka")
+st.sidebar.write("Farmer Support Portal")
 
-st.divider()
-
-# Current date
-st.caption(
-    f"Last page update: {datetime.now().strftime('%d-%m-%Y %H:%M')}"
+page = st.sidebar.radio(
+    "Navigate",
+    [
+        "Home",
+        "Crop Details",
+        "Crop Prediction",
+        "Farmer Guidance",
+        "Weather Information",
+        "Government Schemes",
+        "Contact Support"
+    ]
 )
 
-st.caption(
-    "Information should be verified with the relevant government department."
-)
+# ---------- HOME PAGE ----------
+if page == "Home":
+
+    st.markdown("""
+    <div class="hero">
+        <h1>🌾 AgriSmart Karnataka</h1>
+        <h2>Smart Farming, Better Future</h2>
+        <p>
+        Your digital agricultural assistant.
+        Get crop information, crop predictions,
+        weather updates and expert farmer guidance.
+        </p>
+    </div>
+    """, unsafe_allow_html=True)
+
+    st.write("")
+    st.subheader("Welcome to Agricultural Support Services")
+
+    st.write("""
+    AgriSmart Karnataka is a digital platform designed
+    to support farmers by providing useful agricultural
+    information and smart farming solutions in one place.
+    """)
+
+    st.divider()
+
+    st.subheader("🌱 Explore Our Services")
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+        st.markdown("""
+        <div class="feature">
+        <h3>🌾 Crop Details</h3>
+        <p>Explore crop varieties, soil requirements,
+        cultivation methods, seasons and harvesting details.</p>
+        </div>
+        """, unsafe_allow_html=True)
+
+        st.write("")
+        if st.button("Explore Crop Details", use_container_width=True):
+            st.session_state["page"] = "Crop Details"
+            st.rerun()
+
+    with col2:
+        st.markdown("""
+        <div class="feature">
+        <h3>🤖 Crop Prediction</h3>
+        <p>Find suitable crops based on soil nutrients,
+        temperature, humidity, rainfall and soil pH.</p>
+        </div>
+        """, unsafe_allow_html=True)
+
+        st.write("")
+        if st.button("Predict Suitable Crop", use_container_width=True):
+            st.session_state["page"] = "Crop Prediction"
+            st.rerun()
+
+    st.write("")
+
+    col3, col4 = st.columns(2)
+
+    with col3:
+        st.markdown("""
+        <div class="feature">
+        <h3>👨‍🌾 Farmer Guidance</h3>
+        <p>Get information about fertilizers, irrigation,
+        pest control and farming practices.</p>
+        </div>
+        """, unsafe_allow_html=True)
+
+        st.write("")
+        if st.button("Get Farmer Guidance", use_container_width=True):
+            st.session_state["page"] = "Farmer Guidance"
+            st.rerun()
+
+    with col4:
+        st.markdown("""
+        <div class="feature">
+        <h3>🌦️ Weather Information</h3>
+        <p>Check weather conditions, temperature,
+        humidity and rainfall information.</p>
+        </div>
+        """, unsafe_allow_html=True)
+
+        st.write("")
+        if st.button("Check Weather", use_container_width=True):
+            st.session_state["page"] = "Weather Information"
+            st.rerun()
+
+    st.write("")
+    st.divider()
+
+    st.subheader("🏛️ Additional Farmer Services")
+
+    a, b, c = st.columns(3)
+
+    with a:
+        st.info("Government Schemes\n\nFind farmer welfare schemes.")
+
+    with b:
+        st.info("Soil Information\n\nUnderstand soil health.")
+
+    with c:
+        st.info("Market Prices\n\nCheck agricultural market rates.")
+
+    st.divider()
+
+    st.success(
+        "Our mission: Empower Karnataka farmers through "
+        "technology and accessible agricultural information."
+    )
+
+    st.caption("© 2026 AgriSmart Karnataka | Farmer Support Portal")
+
+
+# ---------- OTHER PAGES ----------
+else:
+
+    st.title("🌾 " + page)
+
+    if page == "Crop Details":
+        st.write("Explore information about different crops.")
+        st.info("Connect your crop details module here.")
+
+    elif page == "Crop Prediction":
+        st.write("Get crop recommendations based on soil and climate.")
+        st.info("Connect your trained machine learning model here.")
+
+    elif page == "Farmer Guidance":
+        st.write("Get farming guidance and cultivation suggestions.")
+        st.info("Connect your farmer guidance module here.")
+
+    elif page == "Weather Information":
+        st.write("Check current weather and rainfall information.")
+        st.info("Connect your live weather API here.")
+
+    elif page == "Government Schemes":
+        st.write("Explore agricultural government schemes.")
+        st.markdown(
+            "[Visit Karnataka Agriculture Department]"
+            "(https://raitamitra.karnataka.gov.in/)"
+        )
+
+    elif page == "Contact Support":
+        st.write("Agricultural support and farmer assistance.")
+        st.markdown(
+            "[Visit Karnataka Agriculture Department]"
+            "(https://raitamitra.karnataka.gov.in/)"
+        )
+
+    if st.button("⬅ Back to Home"):
+        st.session_state["page"] = "Home"
+        st.rerun()
