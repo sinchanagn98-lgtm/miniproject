@@ -1,143 +1,250 @@
 
 # ==========================================
-# DISTRICT & TALUK WISE CROP INFORMATION
+# KARNATAKA DISTRICT & TALUK HELP DESK
 # ==========================================
 
-import streamlit as st
+# District and Taluk Database
 
-st.markdown("""
-<h2 style="text-align:center; color:#087E8B;">
-🌾 District & Taluk Wise Crop Information
-</h2>
-<p style="text-align:center;">
-Get crop information based on your district and taluk.
-</p>
-""", unsafe_allow_html=True)
+DISTRICT_TALUKS = {
+    "Bagalkote": ["Bagalkote", "Badami", "Bilagi", "Guledgudda",
+                  "Hungund", "Ilkal", "Jamkhandi", "Mudhol", "Rabkavi-Banhatti"],
+    "Ballari": ["Ballari", "Kurugodu", "Kampli", "Sandur", "Siruguppa"],
+    "Belagavi": ["Belagavi", "Athani", "Bailhongal", "Chikkodi",
+                 "Gokak", "Hukkeri", "Khanapur", "Kagawad",
+                 "Mudalagi", "Nippani", "Parasgad", "Ramdurg",
+                 "Raybag", "Savadatti", "Kittur"],
+    "Bengaluru Rural": ["Devanahalli", "Doddaballapura",
+                        "Hoskote", "Nelamangala"],
+    "Bengaluru Urban": ["Bengaluru North", "Bengaluru South",
+                        "Bengaluru East", "Anekal", "Yelahanka"],
+    "Bidar": ["Bidar", "Aurad", "Basavakalyan", "Bhalki",
+              "Chitgoppa", "Humnabad", "Kamalnagar"],
+    "Chamarajanagar": ["Chamarajanagar", "Gundlupet",
+                       "Kollegal", "Yelandur"],
+    "Chikkaballapura": ["Chikkaballapura", "Bagepalli",
+                        "Chintamani", "Gauribidanur",
+                        "Gudibanda", "Sidlaghatta"],
+    "Chikkamagaluru": ["Chikkamagaluru", "Kadur", "Koppa",
+                       "Mudigere", "Narasimharajapura",
+                       "Sringeri", "Tarikere", "Ajjampura", "Kalasa"],
+    "Chitradurga": ["Chitradurga", "Challakere", "Hiriyur",
+                    "Holalkere", "Hosadurga", "Molakalmuru"],
+    "Dakshina Kannada": ["Mangaluru", "Bantwal", "Belthangady",
+                         "Kadaba", "Puttur", "Sullia", "Moodabidri",
+                         "Mulki", "Ullal"],
+    "Davanagere": ["Davanagere", "Channagiri", "Harihar",
+                   "Honnali", "Jagalur", "Nyamathi"],
+    "Dharwad": ["Dharwad", "Hubballi", "Kalghatgi",
+                "Kundgol", "Navalgund", "Alnavar", "Annigeri", "Hubballi Rural"],
+    "Gadag": ["Gadag", "Mundargi", "Nargund", "Ron",
+              "Shirahatti", "Gajendragad", "Lakshmeshwar"],
+    "Hassan": ["Hassan", "Alur", "Arkalgud", "Arsikere",
+               "Belur", "Channarayapatna", "Holenarasipura",
+               "Sakleshpur"],
+    "Haveri": ["Haveri", "Byadgi", "Hanagal", "Hirekerur",
+               "Ranebennur", "Savanur", "Shiggaon", "Rattihalli"],
+    "Kalaburagi": ["Kalaburagi", "Afzalpur", "Aland",
+                   "Chincholi", "Chittapur", "Jevargi",
+                   "Sedam", "Kamalapur", "Kalagi",
+                   "Shahabad", "Yedrami"],
+    "Kodagu": ["Madikeri", "Somwarpet", "Virajpet",
+               "Kushalnagar", "Ponnampet"],
+    "Kolar": ["Kolar", "Bangarpet", "Malur",
+              "Mulbagal", "Srinivaspur", "Kolar Gold Fields"],
+    "Koppal": ["Koppal", "Gangavathi", "Kushtagi",
+               "Yelburga", "Kanakagiri", "Karatagi", "Kukanoor"],
+    "Mandya": ["Mandya", "Maddur", "Malavalli",
+               "Nagamangala", "Pandavapura", "Srirangapatna", "Krishnarajpet"],
+    "Mysuru": ["Mysuru", "Hunsur", "Nanjangud",
+               "T Narasipura", "Heggadadevankote",
+               "Periyapatna", "Krishnarajanagara", "Saragur"],
+    "Raichur": ["Raichur", "Devadurga", "Lingsugur",
+                "Manvi", "Sindhanur", "Maski", "Sirwar", "Kavital"],
+    "Ramanagara": ["Ramanagara", "Channapatna",
+                   "Kanakapura", "Magadi"],
+    "Shivamogga": ["Shivamogga", "Bhadravati", "Hosanagara",
+                   "Sagar", "Shikaripura", "Soraba", "Thirthahalli"],
+    "Tumakuru": ["Tumakuru", "Chikkanayakanahalli", "Gubbi",
+                 "Koratagere", "Kunigal", "Madhugiri",
+                 "Pavagada", "Sira", "Tiptur", "Turuvekere"],
+    "Udupi": ["Udupi", "Karkala", "Kundapura",
+              "Byndoor", "Hebri", "Kapoor", "Brahmavara"],
+    "Uttara Kannada": ["Karwar", "Ankola", "Bhatkal",
+                       "Dandeli", "Haliyal", "Honnavar",
+                       "Joida", "Kumta", "Mundgod",
+                       "Siddapur", "Sirsi", "Yellapur"],
+    "Vijayapura": ["Vijayapura", "Basavana Bagewadi",
+                   "Indi", "Muddebihal", "Sindagi",
+                   "Tikota", "Devar Hipparagi",
+                   "Chadchan", "Babaleshwar",
+                   "Talak", "Kolhar", "Nidagundi", "Almel"],
+    "Vijayanagara": ["Hosapete", "Harapanahalli",
+                    "Hagaribommanahalli", "Kotturu",
+                    "Kudligi", "Hoovina Hadagali"],
+    "Yadgir": ["Yadgir", "Shahapur", "Shorapur",
+               "Gurmitkal", "Hunasagi", "Vadagera"]
+}
 
-# District and Taluk Crop Database
 
-crop_data = {
+# ==========================================
+# VERIFIED AGRICULTURE CONTACTS
+# ==========================================
+
+CONTACTS = {
+    "Chitradurga": {
+        "District Agriculture Officer": "8277930950",
+        "Chitradurga": "8277930980",
+        "Challakere": "8277930961",
+        "Hiriyur": "8277930996",
+        "Holalkere": "8277931025",
+        "Hosadurga": "8277931038",
+        "Molakalmuru": "8277931049"
+    },
+
+    "Chikkaballapura": {
+        "District Agriculture Officer": "7259004828",
+        "Bagepalli": "7259004832",
+        "Chikkaballapura": "7259004831",
+        "Chintamani": "7259004833",
+        "Gauribidanur": "7259004835",
+        "Gudibanda": "7259004834",
+        "Sidlaghatta": "7259004836"
+    },
+
     "Hassan": {
-        "Hassan": ["Ragi", "Paddy", "Maize", "Coconut"],
-        "Arasikere": ["Coconut", "Ragi", "Maize"],
-        "Belur": ["Coffee", "Paddy", "Arecanut"],
-        "Channarayapatna": ["Ragi", "Maize", "Pulses"],
-        "Sakleshpur": ["Coffee", "Pepper", "Cardamom"],
-        "Alur": ["Coffee", "Paddy", "Arecanut"],
-        "Arkalgud": ["Paddy", "Coconut", "Ragi"],
-        "Holenarasipura": ["Paddy", "Ragi", "Sugarcane"],
+        "District Agriculture Officer": "8884009697",
+        "Hassan Office": "08172-267158",
+        "Alur": "8884010177",
+        "Alur Office": "08170-218255"
     },
 
-    "Mysuru": {
-        "Mysuru": ["Ragi", "Paddy", "Maize"],
-        "Nanjangud": ["Cotton", "Paddy", "Sugarcane"],
-        "Hunsur": ["Maize", "Ragi", "Tobacco"],
-        "T Narasipura": ["Paddy", "Sugarcane", "Banana"],
+    "Uttara Kannada": {
+        "District Agriculture Office": "08382-227377",
+        "Additional District Contact": "08382-226367"
     },
 
-    "Bengaluru Urban": {
-        "Bengaluru North": ["Ragi", "Vegetables", "Maize"],
-        "Bengaluru South": ["Ragi", "Vegetables", "Flowers"],
-        "Bengaluru East": ["Vegetables", "Ragi", "Maize"],
-    },
-
-    "Mandya": {
-        "Mandya": ["Sugarcane", "Paddy", "Ragi"],
-        "Maddur": ["Paddy", "Sugarcane", "Coconut"],
-        "Malavalli": ["Ragi", "Paddy", "Sugarcane"],
-        "Pandavapura": ["Paddy", "Sugarcane", "Maize"],
-    },
-
-    "Belagavi": {
-        "Belagavi": ["Sugarcane", "Maize", "Soybean"],
-        "Athani": ["Sugarcane", "Jowar", "Grapes"],
-        "Gokak": ["Sugarcane", "Cotton", "Maize"],
-        "Bailhongal": ["Maize", "Jowar", "Pulses"],
+    "Kodagu": {
+        "District Agriculture Officer": "8277931900",
+        "Madikeri": "8277931904",
+        "Somwarpet": "8277931907",
+        "Virajpet": "8277929456"
     }
 }
 
-# District Selection
 
-district = st.selectbox(
-    "📍 Select Your District",
-    list(crop_data.keys())
-)
+# ==========================================
+# DISTRICT AND TALUK SELECTION
+# ==========================================
 
-# Taluk Selection
+st.subheader("📍 Find Your Agriculture Office")
 
-taluk = st.selectbox(
-    "🏡 Select Your Taluk",
-    list(crop_data[district].keys())
-)
+col1, col2 = st.columns(2)
 
-# Display Crop Information
+with col1:
+    district = st.selectbox(
+        "Select Your District",
+        ["Select District"] + list(DISTRICT_TALUKS.keys())
+    )
 
-st.markdown("---")
+with col2:
+    if district != "Select District":
+        taluk = st.selectbox(
+            "Select Your Taluk",
+            ["Select Taluk"] + DISTRICT_TALUKS[district]
+        )
+    else:
+        taluk = "Select Taluk"
+        st.selectbox(
+            "Select Your Taluk",
+            ["Select District First"],
+            disabled=True
+        )
 
-st.subheader("🌱 Crop Information")
 
-st.write("**District:**", district)
-st.write("**Taluk:**", taluk)
+# ==========================================
+# SHOW GOVERNMENT OFFICE DETAILS
+# ==========================================
 
-crops = crop_data[district][taluk]
+if district != "Select District" and taluk != "Select Taluk":
 
-st.success("Crops commonly grown in this area:")
+    st.divider()
 
-for crop in crops:
-    st.markdown(f"🌾 **{crop}**")
+    st.subheader("🏛️ Government Agriculture Office Details")
 
-# Government Agriculture Helpdesk
+    st.success(
+        f"Selected Location: {district} District / {taluk} Taluk"
+    )
 
-st.markdown("---")
+    district_contacts = CONTACTS.get(district, {})
 
-st.markdown("""
-<h2 style="text-align:center; color:#087E8B;">
-📞 Government Agriculture Helpdesk
-</h2>
-""", unsafe_allow_html=True)
+    # District office contact
 
-st.info("""
-Farmers can contact the Karnataka Government Agriculture
-Department to get information about:
+    st.markdown("### 📞 District Agriculture Office")
 
-- Crop cultivation
-- Crop diseases and pest control
-- Fertilizers and seeds
-- Government agriculture schemes
-- Farmer subsidies
-- Agricultural problems and guidance
-""")
+    district_number = district_contacts.get(
+        "District Agriculture Officer"
+    ) or district_contacts.get("District Agriculture Office")
 
-st.markdown("""
-<div style="
-    background-color:#E1F5E8;
-    padding:20px;
-    border-radius:12px;
-    text-align:center;
-">
-    <h3 style="color:#176B3A;">
-        🌿 Raitha Sahayavani Kendra
-    </h3>
-    <h2 style="color:#087E8B;">
-        1800-425-3553
-    </h2>
-    <p style="color:#176B3A;">
-        Karnataka Government Agriculture Helpline
-    </p>
-    <a href="tel:18004253553"
-       style="
-       background-color:#087E8B;
-       color:white;
-       padding:10px 20px;
-       border-radius:8px;
-       text-decoration:none;
-       font-weight:bold;">
-       📞 Call Agriculture Helpline
-    </a>
-</div>
-""", unsafe_allow_html=True)
+    if district_number:
+        st.write("District Agriculture Officer")
+        st.markdown(
+            f"**Contact Number:** [{district_number}]"
+            f"(tel:{district_number})"
+        )
+    else:
+        st.warning(
+            "District officer's direct number is not yet "
+            "verified in our database."
+        )
 
-st.caption(
-    "Note: Crop lists are sample information for the mini project. "
-    "Actual crop suitability depends on soil, rainfall, season and irrigation."
-)
+    # Taluk office contact
+
+    st.markdown("### 📱 Taluk Agriculture Office")
+
+    taluk_number = district_contacts.get(taluk)
+
+    if taluk_number:
+        st.write(f"**{taluk} Agriculture Office**")
+        st.markdown(
+            f"**Contact Number:** [{taluk_number}]"
+            f"(tel:{taluk_number})"
+        )
+    else:
+        st.info(
+            f"Direct verified contact number for {taluk} "
+            "Taluk is not yet available."
+        )
+
+    # Statewide helpdesk
+
+    st.markdown("---")
+
+    st.markdown("### ☎️ Karnataka Farmer Helpline")
+
+    st.markdown("""
+    **1800-425-3553**
+
+    Raitha Sahayavani – Karnataka Agriculture Department.
+
+    [📞 Call Farmer Helpline](tel:18004253553)
+    """)
+
+    # More information
+
+    st.markdown("---")
+
+    st.markdown("### 🌱 More Government Agriculture Information")
+
+    st.markdown("""
+    - [Karnataka Raita Mitra Portal](https://raitamitra.karnataka.gov.in/)
+    - [FRUITS Farmer Registration](https://fruits.karnataka.gov.in/)
+    - [Crop Insurance – Samrakshane](https://samrakshane.karnataka.gov.in/)
+    - [Karnataka Government District Directory](https://karnataka.s3waas.gov.in/)
+    - [eNAM Agricultural Market](https://enam.gov.in/)
+    """)
+
+    st.caption(
+        "Contact details are shown only where verified records "
+        "are available. Please confirm numbers with the official "
+        "department before visiting."
+    )
