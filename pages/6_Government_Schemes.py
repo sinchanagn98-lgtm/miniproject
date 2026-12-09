@@ -19,7 +19,7 @@ st.set_page_config(
 st.markdown("""
 <style>
 .stApp {
-    background-color: #FFFFFF;
+    background-color: black;
 }
 .scheme-header {
     background: linear-gradient(120deg, #075E36, #159957);
