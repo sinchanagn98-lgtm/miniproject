@@ -1,415 +1,210 @@
 
 import streamlit as st
-import pandas as pd
 import requests
-import re
-from io import StringIO
 from datetime import datetime
 
-# =====================================
-# PAGE CONFIGURATION
-# =====================================
-
 st.set_page_config(
-    page_title="Farmer Contact Finder",
+    page_title="Karnataka Agriculture Support",
     page_icon="🌾",
     layout="wide"
 )
 
-st.title("🌾 Karnataka Farmer Support")
-st.write(
-    "Find agriculture officers and local farmer "
-    "support contacts using district and taluk."
-)
-
-# =====================================
-# DIRECTORY SOURCE
-# =====================================
-
-SOURCE_URL = (
-    "https://www.indiacustomercare.com/"
-    "karnataka-agriculture-department-contact-no"
-)
-
-# Karnataka's 31 districts
+# Karnataka district list
 DISTRICTS = [
-    "Bagalkote",
-    "Ballari",
-    "Belagavi",
-    "Bengaluru Rural",
-    "Bengaluru Urban",
-    "Bengaluru South",
-    "Bidar",
-    "Chamarajanagar",
-    "Chikkaballapur",
-    "Chikkamagaluru",
-    "Chitradurga",
-    "Dakshina Kannada",
-    "Davanagere",
-    "Dharwad",
-    "Gadag",
-    "Hassan",
-    "Haveri",
-    "Kalaburagi",
-    "Kodagu",
-    "Kolar",
-    "Koppal",
-    "Mandya",
-    "Mysuru",
-    "Raichur",
-    "Shivamogga",
-    "Tumakuru",
-    "Udupi",
-    "Uttara Kannada",
-    "Vijayapura",
-    "Vijayanagara",
-    "Yadgir"
+    "Bagalkote", "Ballari", "Belagavi", "Bengaluru Rural",
+    "Bengaluru Urban", "Bidar", "Chamarajanagar",
+    "Chikkaballapura", "Chikkamagaluru", "Chitradurga",
+    "Dakshina Kannada", "Davanagere", "Dharwad", "Gadag",
+    "Hassan", "Haveri", "Kalaburagi", "Kodagu", "Kolar",
+    "Koppal", "Mandya", "Mysuru", "Raichur", "Ramanagara",
+    "Shivamogga", "Tumakuru", "Udupi", "Uttara Kannada",
+    "Vijayapura", "Vijayanagara", "Yadgir"
 ]
 
-# Alternative spellings used by older directories
-ALIASES = {
-    "Bengaluru Rural": ["Bangalore Rural", "Bangalore (Rural)"],
-    "Bengaluru Urban": ["Bangalore Urban", "Bangalore (N)"],
-    "Bengaluru South": ["Bangalore South", "Bangalore (S)", "Ramanagara"],
-    "Belagavi": ["Belgaum"],
-    "Vijayapura": ["Bijapur"],
-    "Kalaburagi": ["Gulbarga"],
-    "Shivamogga": ["Shimoga"],
-    "Ballari": ["Bellary"],
-    "Vijayanagara": ["Vijayanagar"]
+# Verified contact records available initially
+CONTACTS = {
+    "Chitradurga": {
+        "District Agriculture Officer": "8277930950",
+        "Chitradurga Taluk Officer": "8277930980",
+        "Challakere Officer": "8277930961",
+        "Hiriyur Officer": "8277930996",
+        "Holalkere Officer": "8277931025",
+        "Hosadurga Officer": "8277931038",
+        "Molakalmuru Officer": "8277931049"
+    },
+    "Uttara Kannada": {
+        "District Agriculture Office": "08382-227377",
+        "Additional Contact": "08382-226367"
+    },
+    "Bengaluru Urban": {
+        "Joint Director of Agriculture": "080-26711594"
+    }
 }
 
+# Header
+st.title("🌾 Karnataka Agricultural Support Services")
+st.write(
+    "Find agricultural assistance, government schemes, "
+    "weather information and farmer support contacts."
+)
 
-def normalize(value):
-    return re.sub(
-        r"[^a-z0-9]",
-        "",
-        str(value).lower()
-    )
+st.divider()
 
-
-# =====================================
-# FETCH LIVE DIRECTORY
-# =====================================
-
-@st.cache_data(ttl=3600, show_spinner=False)
-def fetch_directory():
-
-    headers = {
-        "User-Agent": "Mozilla/5.0"
-    }
-
-    response = requests.get(
-        SOURCE_URL,
-        headers=headers,
-        timeout=30
-    )
-
-    response.raise_for_status()
-
-    tables = pd.read_html(
-        StringIO(response.text)
-    )
-
-    results = []
-
-    # Search all tables for the contact directory
-    for table in tables:
-
-        table.columns = [
-            str(c).strip().lower()
-            for c in table.columns
-        ]
-
-        location_col = next(
-            (
-                c for c in table.columns
-                if "location" in c
-            ),
-            None
-        )
-
-        designation_col = next(
-            (
-                c for c in table.columns
-                if "designation" in c
-            ),
-            None
-        )
-
-        phone_col = next(
-            (
-                c for c in table.columns
-                if "cug" in c or "mobile" in c
-                or "contact" in c
-            ),
-            None
-        )
-
-        if not all(
-            [location_col, designation_col, phone_col]
-        ):
-            continue
-
-        current_district = ""
-
-        for _, row in table.iterrows():
-
-            location = str(row[location_col]).strip()
-            designation = str(row[designation_col]).strip()
-            phone = str(row[phone_col]).strip()
-
-            if location.lower() in ["nan", "none"]:
-                continue
-
-            # Detect district heading rows
-            empty_other = (
-                designation.lower() in ["nan", "none", ""]
-                and phone.lower() in ["nan", "none", ""]
-            )
-
-            if empty_other:
-
-                for district_name in DISTRICTS:
-
-                    possible_names = [
-                        district_name
-                    ] + ALIASES.get(
-                        district_name, []
-                    )
-
-                    if any(
-                        normalize(location) == normalize(name)
-                        for name in possible_names
-                    ):
-                        current_district = district_name
-                        break
-
-                continue
-
-            if phone.lower() in ["nan", "none", ""]:
-                continue
-
-            if not current_district:
-                continue
-
-            results.append({
-                "district": current_district,
-                "location": location,
-                "designation": designation,
-                "phone": phone
-            })
-
-    return pd.DataFrame(results)
-
-
-# =====================================
-# DISTRICT AND TALUK INPUT
-# =====================================
-
-st.subheader("📍 Enter Your Location")
+# Farmer details
+st.subheader("📍 Select Your Location")
 
 col1, col2 = st.columns(2)
 
 with col1:
-
-    selected_district = st.selectbox(
+    district = st.selectbox(
         "Select District",
         ["Select District"] + DISTRICTS
     )
 
 with col2:
-
-    selected_taluk = st.text_input(
-        "Enter Taluk Name",
-        placeholder="Example: Arsikere"
+    taluk = st.text_input(
+        "Enter Your Taluk",
+        placeholder="Example: Hassan, Belur, Arsikere"
     )
 
-st.caption(
-    "Enter your taluk name in English for best matching."
-)
+if district != "Select District":
+    st.success(f"Selected District: {district}")
 
-# =====================================
-# SEARCH BUTTON
-# =====================================
+    st.subheader("📞 Agricultural Support Contacts")
 
-if st.button(
-    "🔍 Find Agriculture Officer",
-    type="primary",
-    use_container_width=True
-):
+    district_contacts = CONTACTS.get(district, {})
 
-    if selected_district == "Select District":
-
-        st.warning("Please select your district.")
-
-    elif not selected_taluk.strip():
-
-        st.warning("Please enter your taluk name.")
-
+    if district_contacts:
+        for designation, number in district_contacts.items():
+            st.write(f"**{designation}:** {number}")
     else:
+        st.info(
+            "District-specific verified officer numbers "
+            "are not available in this initial database."
+        )
 
+    st.markdown(
+        "[Find official district agriculture information]"
+        "(https://raitamitra.karnataka.gov.in/)"
+    )
+
+    st.markdown(
+        "[Karnataka Panchatantra employee/contact directory]"
+        "(https://panchatantra.karnataka.gov.in/USER_MODULE/userLogin/loadContactUs)"
+    )
+
+    st.divider()
+
+    # Weather
+    st.subheader("🌦️ Live Weather Information")
+
+    st.write("Enter the latitude and longitude of your area.")
+
+    c1, c2 = st.columns(2)
+
+    with c1:
+        latitude = st.number_input(
+            "Latitude",
+            value=13.0033,
+            format="%.4f"
+        )
+
+    with c2:
+        longitude = st.number_input(
+            "Longitude",
+            value=76.1004,
+            format="%.4f"
+        )
+
+    if st.button("Get Live Weather"):
         try:
+            url = "https://api.open-meteo.com/v1/forecast"
 
-            with st.spinner(
-                "Fetching Karnataka agriculture contacts..."
-            ):
+            params = {
+                "latitude": latitude,
+                "longitude": longitude,
+                "current": "temperature_2m,relative_humidity_2m,"
+                           "precipitation,wind_speed_10m",
+                "timezone": "Asia/Kolkata"
+            }
 
-                contacts = fetch_directory()
+            response = requests.get(
+                url,
+                params=params,
+                timeout=15
+            )
+            response.raise_for_status()
 
-            if contacts.empty:
+            weather = response.json()["current"]
 
-                st.error(
-                    "The directory could not be extracted. "
-                    "Please open the source website below."
-                )
+            a, b, c, d = st.columns(4)
 
-            else:
-
-                # Match selected district
-                district_results = contacts[
-                    contacts["district"] == selected_district
-                ]
-
-                # Match taluk against location and designation
-                search_text = normalize(selected_taluk)
-
-                matches = district_results[
-                    district_results.apply(
-                        lambda row: (
-                            search_text in normalize(
-                                row["location"]
-                            )
-                            or search_text in normalize(
-                                row["designation"]
-                            )
-                        ),
-                        axis=1
-                    )
-                ]
-
-                st.divider()
-
-                st.subheader(
-                    f"Results: {selected_taluk}, "
-                    f"{selected_district}"
-                )
-
-                if matches.empty:
-
-                    st.warning(
-                        "No exact matching taluk contact was found "
-                        "in the directory. Try checking the spelling "
-                        "or contact the state helpline."
-                    )
-
-                else:
-
-                    st.success(
-                        f"{len(matches)} matching contact(s) found."
-                    )
-
-                    for _, item in matches.iterrows():
-
-                        with st.container(border=True):
-
-                            st.markdown(
-                                f"### 🏢 {item['location']}"
-                            )
-
-                            st.write(
-                                "**Officer designation:** "
-                                + item["designation"]
-                            )
-
-                            st.write(
-                                "**Published phone number:** "
-                                + item["phone"]
-                            )
-
-                            # Extract valid Indian phone numbers
-                            numbers = re.findall(
-                                r"(?<!\d)(?:\+91[\s-]?)?"
-                                r"[6-9]\d{9}(?!\d)",
-                                item["phone"]
-                            )
-
-                            if numbers:
-
-                                phone = re.sub(
-                                    r"\D", "", numbers[0]
-                                )
-
-                                if len(phone) == 10:
-
-                                    st.link_button(
-                                        "📞 Call Agriculture Officer",
-                                        f"tel:+91{phone}"
-                                    )
-
-                            st.caption(
-                                "Source: Karnataka Agriculture "
-                                "Department contact directory"
-                            )
-
-            st.caption(
-                "Fetched on: "
-                + datetime.now().strftime(
-                    "%d-%m-%Y %I:%M %p"
-                )
+            a.metric(
+                "Temperature",
+                f"{weather['temperature_2m']} °C"
             )
 
-        except Exception as error:
-
-            st.error(
-                f"Unable to fetch contacts: {error}"
+            b.metric(
+                "Humidity",
+                f"{weather['relative_humidity_2m']}%"
             )
 
-# =====================================
-# GOVERNMENT HELPLINE
-# =====================================
+            c.metric(
+                "Rainfall",
+                f"{weather['precipitation']} mm"
+            )
 
-st.divider()
+            d.metric(
+                "Wind Speed",
+                f"{weather['wind_speed_10m']} km/h"
+            )
 
+        except Exception as e:
+            st.error(f"Unable to fetch weather: {e}")
+
+    st.divider()
+
+# Farmer helpline
 st.subheader("☎️ Karnataka Farmer Helpline")
 
-st.markdown(
-    """
-    **Raitha Call Center**
+st.markdown("""
+### 1800-425-3553
 
-    Toll-free number: **1800 425 3553**
-    """
-)
+Agriculture Department – Raitha Sahayavani Kendra.
 
-st.link_button(
-    "📞 Call Farmer Helpline",
-    "tel:18004253553"
-)
-
-# =====================================
-# SOURCE
-# =====================================
+Contact the helpline for agricultural problems and scheme-related information.
+""")
 
 st.divider()
 
-st.subheader("Official Government Information")
+# Government schemes
+st.subheader("🏛️ Government Agricultural Services")
 
-st.write(
-    "For verification, also consult the "
-    "Karnataka Agriculture Department."
-)
+services = {
+    "Farmer Registration – FRUITS":
+        "https://fruits.karnataka.gov.in/",
+    "Crop Insurance – Samrakshane":
+        "https://samrakshane.karnataka.gov.in/",
+    "Agriculture Services – K-KISAN":
+        "https://kkisan.karnataka.gov.in/",
+    "Agriculture Department – Raita Mitra":
+        "https://raitamitra.karnataka.gov.in/",
+    "Agricultural Market Prices – eNAM":
+        "https://enam.gov.in/",
+    "PM-KISAN":
+        "https://pmkisan.gov.in/"
+}
 
-st.markdown(
-    "[Karnataka RaithaMitra Official Website]"
-    "(https://raitamitra.karnataka.gov.in)"
-)
+for name, link in services.items():
+    st.markdown(f"- [{name}]({link})")
 
-st.markdown(
-    f"[View Contact Directory Source]({SOURCE_URL})"
+st.divider()
+
+# Current date
+st.caption(
+    f"Last page update: {datetime.now().strftime('%d-%m-%Y %H:%M')}"
 )
 
 st.caption(
-    "Contact numbers are reproduced from a published "
-    "directory, not independently verified in real time. "
-    "Please confirm with the relevant government office."
+    "Information should be verified with the relevant government department."
 )
