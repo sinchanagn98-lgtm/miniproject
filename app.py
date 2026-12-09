@@ -26,7 +26,7 @@ st.markdown("""
 }
 .hero p {
     font-size: 18px;
-    color: white;
+    color: blue;
 }
 .feature {
     background: white;
