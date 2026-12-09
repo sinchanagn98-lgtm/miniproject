@@ -1,101 +1,77 @@
 
-import streamlit as st
+import requests
 import pandas as pd
+from bs4 import BeautifulSoup
 
-from pathlib import Path
+def fetch_agriculture_officers(source_url, taluk_name=""):
+    try:
+        headers = {
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0 Safari/537.36"
+        }
 
-ROOT = Path(__file__).resolve().parent
+        response = requests.get(
+            source_url,
+            headers=headers,
+            timeout=25
+        )
 
-DATA_PATH = ROOT / "dataset" / "Crop_recommendationV2.csv"
+        response.raise_for_status()
 
-st.set_page_config(
-    page_title="AgriSmart",
-    page_icon="🌱",
-    layout="wide"
-)
+        soup = BeautifulSoup(response.text, "html.parser")
 
-st.title("🌱 AgriSmart")
+        all_rows = []
 
-st.subheader(
-    "AI-Based Crop Recommendation and Farming Guidance System"
-)
+        for table in soup.find_all("table"):
+            rows = table.find_all("tr")
 
-st.write(
-    "Helping farmers select suitable crops based on "
-    "soil properties and weather conditions."
-)
+            if not rows:
+                continue
 
-st.image(
-    "https://images.unsplash.com/photo-1500382017468-9049fed747ef",
-    use_container_width=True
-)
+            headers_row = [
+                cell.get_text(" ", strip=True)
+                for cell in rows[0].find_all(["th", "td"])
+            ]
 
-st.header("Welcome to Smart Agriculture!")
+            for row in rows[1:]:
+                cells = [
+                    cell.get_text(" ", strip=True)
+                    for cell in row.find_all(["th", "td"])
+                ]
 
-st.write("""
-AgriSmart is an intelligent agricultural application
-that helps farmers identify suitable crops.
+                if len(cells) != len(headers_row):
+                    continue
 
-Farmers can enter soil and weather information
-and receive machine-learning-based crop recommendations.
-""")
+                record = dict(zip(headers_row, cells))
 
-if DATA_PATH.exists():
+                if any(record.values()):
+                    all_rows.append(record)
 
-    data = pd.read_csv(DATA_PATH)
+        if not all_rows:
+            return None, "No officer records found on the source website."
 
-    col1, col2 = st.columns(2)
+        df = pd.DataFrame(all_rows)
 
-    col1.metric(
-        "Available Crop Records",
-        len(data)
-    )
+        if taluk_name.strip():
+            searchable = df.astype(str).agg(" ".join, axis=1)
 
-    col2.metric(
-        "Crop Categories",
-        data["label"].nunique()
-    )
+            matched = searchable.str.contains(
+                taluk_name.strip(),
+                case=False,
+                regex=False
+            )
 
-st.divider()
+            filtered_df = df[matched]
 
-st.header("Our Features")
+            if not filtered_df.empty:
+                df = filtered_df
 
-col1, col2 = st.columns(2)
+        return df, None
 
-with col1:
-    st.subheader("🌾 Crop Prediction")
-    st.write(
-        "Find suitable crops using soil nutrients "
-        "and environmental conditions."
-    )
+    except requests.exceptions.Timeout:
+        return None, "The source website took too long to respond."
 
-    st.subheader("📘 Crop Information")
-    st.write(
-        "Learn about crop duration, growing seasons "
-        "and common uses."
-    )
+    except requests.exceptions.RequestException as e:
+        return None, f"Website connection failed: {e}"
 
-with col2:
-    st.subheader("🚜 Farming Guidance")
-    st.write(
-        "Explore water requirements, irrigation "
-        "and fertilizer guidance."
-    )
-
-    st.subheader("🌦️ Weather Information")
-    st.write(
-        "View available weather observations "
-        "for agricultural planning."
-    )
-
-st.divider()
-
-st.info(
-    "Use the navigation menu to explore the different "
-    "features of AgriSmart."
-)
-
-st.caption(
-    "AgriSmart | Smart Farming for a Better Future"
-)
-
+    except Exception as e:
+        return None, f"Data extraction failed: {e}"
