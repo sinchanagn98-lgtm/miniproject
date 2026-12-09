@@ -1,3 +1,10 @@
+import streamlit as st
+
+# Search input
+search_text = st.text_input(
+    "Search Government Schemes",
+    placeholder="Search for a government scheme..."
+).strip().lower()
 
 if search_text:
     matching_districts = []
