@@ -21,7 +21,7 @@ st.markdown("""
 /* Main page */
 .stApp {
     background-color: #FFFFFF;
-    color: #263445;
+    color: #FFFF12;
 }
 
 /* All headings */
