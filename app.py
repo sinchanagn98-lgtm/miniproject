@@ -18,18 +18,20 @@ st.set_page_config(
 st.markdown("""
 <style>
 
+/* Main page */
 .stApp {
     background-color: #F2F6FA;
-}
-
-/* Main headings */
-h1, h2, h3 {
-    color: #17365D !important;
-}
-
-/* Paragraphs */
-p {
     color: #263445;
+}
+
+/* All headings */
+h1, h2, h3, h4 {
+    color: #14532D !important;
+}
+
+/* Paragraph text */
+p {
+    color: #263445 !important;
 }
 
 /* Hero banner */
@@ -41,7 +43,7 @@ p {
 }
 
 .hero h1 {
-    color: white !important;
+    color: #FFFFFF !important;
     font-size: 45px;
 }
 
@@ -50,13 +52,13 @@ p {
 }
 
 .hero p {
-    color: white !important;
+    color: #FFFFFF !important;
     font-size: 18px;
 }
 
 /* Feature cards */
 .info-card {
-    background: white;
+    background: #FFFFFF !important;
     padding: 25px;
     border-radius: 16px;
     border: 1px solid #C9DDEB;
@@ -75,6 +77,28 @@ p {
     line-height: 1.6;
 }
 
+/* Benefits cards */
+.benefit-card {
+    background: #FFFFFF !important;
+    padding: 25px;
+    border-radius: 15px;
+    min-height: 150px;
+    border: 1px solid #C9DDEB;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    text-align: center;
+}
+
+.benefit-card h3 {
+    color: #087E8B !important;
+    font-size: 21px;
+}
+
+.benefit-card p {
+    color: #263445 !important;
+    font-size: 16px;
+    line-height: 1.6;
+}
+
 /* Footer */
 .footer {
     background: #102A43;
@@ -84,11 +108,16 @@ p {
 }
 
 .footer h2 {
-    color: white !important;
+    color: #FFFFFF !important;
 }
 
 .footer p {
     color: #B8F2E6 !important;
+}
+
+/* Links */
+a {
+    color: #008B8B !important;
 }
 
 </style>
@@ -159,7 +188,7 @@ st.divider()
 
 
 # ==========================================
-# MAIN PROJECT CONCEPTS
+# MAIN PROJECT FEATURES
 # ==========================================
 
 st.markdown("""
@@ -327,31 +356,59 @@ st.markdown("""
 </h2>
 """, unsafe_allow_html=True)
 
+
 c1, c2, c3 = st.columns(3)
 
 with c1:
-    st.info("""
-    **Easy Access**
 
-    Agricultural information available in one platform.
-    """)
+    st.markdown("""
+    <div class="benefit-card">
+
+        <h3>🌾 Easy Access</h3>
+
+        <p>
+        Agricultural information available
+        in one platform.
+        </p>
+
+    </div>
+    """, unsafe_allow_html=True)
+
 
 with c2:
-    st.info("""
-    **Smart Decisions**
 
-    Helps farmers make better crop and farming decisions.
-    """)
+    st.markdown("""
+    <div class="benefit-card">
+
+        <h3>🤖 Smart Decisions</h3>
+
+        <p>
+        Helps farmers make better crop
+        and farming decisions.
+        </p>
+
+    </div>
+    """, unsafe_allow_html=True)
+
 
 with c3:
-    st.info("""
-    **Farmer Support**
 
-    Provides useful agricultural resources and assistance.
-    """)
+    st.markdown("""
+    <div class="benefit-card">
+
+        <h3>👨‍🌾 Farmer Support</h3>
+
+        <p>
+        Provides useful agricultural
+        resources and assistance.
+        </p>
+
+    </div>
+    """, unsafe_allow_html=True)
 
 
 st.write("")
+st.divider()
 
 
 # ==========================================
@@ -369,69 +426,3 @@ st.markdown("""
 
 </div>
 """, unsafe_allow_html=True)
-
-
-st.markdown("""
-<style>
-
-/* Main page text */
-.stApp {
-    background-color: #F2F6FA;
-    color: #263445;
-}
-
-/* All headings */
-h1, h2, h3, h4 {
-    color: #14532D !important;
-}
-
-/* Main hero title */
-.hero h1 {
-    color: #FFFFFF !important;
-}
-
-.hero h2 {
-    color: #B8F2E6 !important;
-}
-
-/* Paragraph text */
-p {
-    color: #263445 !important;
-}
-
-/* Feature card headings */
-.info-card h3 {
-    color: #008B8B !important;
-}
-
-/* Feature card descriptions */
-.info-card p {
-    color: #263445 !important;
-}
-
-/* Sidebar if used */
-[data-testid="stSidebar"] {
-    background-color: #102A43;
-}
-
-[data-testid="stSidebar"] * {
-    color: #FFFFFF !important;
-}
-
-/* Footer */
-.footer h2 {
-    color: #FFFFFF !important;
-}
-
-.footer p {
-    color: #B8F2E6 !important;
-}
-
-/* Links */
-a {
-    color: #008B8B !important;
-}
-
-</style>
-""", unsafe_allow_html=True)
-
