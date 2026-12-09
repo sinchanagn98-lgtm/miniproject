@@ -18,7 +18,7 @@ st.set_page_config(
 st.markdown("""
 <style>
 .stApp {
-    background-color: #F2F7F2;
+    background-color: black;
 }
 
 .scheme-header {
