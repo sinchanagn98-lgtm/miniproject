@@ -1,4 +1,11 @@
+import streamlit as st
 
+# PAGE CONFIGURATION
+st.set_page_config(
+    page_title="Government Schemes | AgriSmart Karnataka",
+    page_icon="🏛️",
+    layout="wide"
+)
 # ==========================================
 # NEW PROFESSIONAL BACKGROUND AND CARD DESIGN
 # ==========================================
