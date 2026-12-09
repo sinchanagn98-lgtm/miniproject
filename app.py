@@ -20,11 +20,11 @@ st.markdown("""
 
 /* Main page */
 .stApp {
-    background-color:white;
-    color: #FFFF12;
+    background-color: #F2F6FA;
+    color: #263445;
 }
 
-/* All headings */
+/* Main headings */
 h1, h2, h3, h4 {
     color: #14532D !important;
 }
@@ -32,6 +32,43 @@ h1, h2, h3, h4 {
 /* Paragraph text */
 p {
     color: #263445 !important;
+}
+
+/* Sidebar background */
+[data-testid="stSidebar"] {
+    background-color: #102A43 !important;
+}
+
+/* Sidebar text */
+[data-testid="stSidebar"] * {
+    color: #FFFFFF !important;
+}
+
+/* Sidebar navigation */
+[data-testid="stSidebarNav"] a {
+    color: #FFFFFF !important;
+    background-color: transparent !important;
+    font-size: 16px !important;
+    font-weight: 500 !important;
+}
+
+/* Sidebar hover */
+[data-testid="stSidebarNav"] a:hover {
+    background-color: #087E8B !important;
+    color: #FFFFFF !important;
+}
+
+/* Selected sidebar page */
+[data-testid="stSidebarNav"] a[aria-current="page"] {
+    background-color: #087E8B !important;
+    color: #FFFFFF !important;
+    border-radius: 8px !important;
+}
+
+/* Sidebar input */
+[data-testid="stSidebar"] input {
+    background-color: #FFFFFF !important;
+    color: #102A43 !important;
 }
 
 /* Hero banner */
