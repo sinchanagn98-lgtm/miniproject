@@ -1,4 +1,28 @@
 
+import streamlit as st
+
+# ==========================================
+# PAGE CONFIGURATION
+# ==========================================
+
+st.set_page_config(
+    page_title="Government Schemes | AgriSmart Karnataka",
+    page_icon="🏛️",
+    layout="wide"
+)
+
+# ==========================================
+# CUSTOM CSS
+# ==========================================
+
+st.markdown("""
+<style>
+.stApp {
+    background-color: #F2F7F2;
+}
+</style>
+""", unsafe_allow_html=True)
+
 # ==========================================
 # NEW GOVERNMENT SCHEMES FRONTEND
 # ==========================================
