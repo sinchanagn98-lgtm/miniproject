@@ -1,328 +1,236 @@
 
 import streamlit as st
 import pandas as pd
-from pathlib import Path
+import requests
 import re
-
-# =====================================
-# PAGE CONFIGURATION
-# =====================================
+from io import StringIO
+from datetime import datetime
 
 st.set_page_config(
-    page_title="Farmer Support",
-    page_icon="👨‍🌾",
+    page_title="Live Farmer Support",
+    page_icon="🌾",
     layout="wide"
 )
 
 # =====================================
-# CREATE DATA FOLDER
+# OFFICIAL GOVERNMENT SOURCES
 # =====================================
 
-BASE_DIR = Path(__file__).resolve().parent.parent
-
-DATA_FOLDER = BASE_DIR / "data"
-DATA_FOLDER.mkdir(parents=True, exist_ok=True)
-
-DATA_PATH = DATA_FOLDER / "farmer_contacts.csv"
+DISTRICT_SOURCES = {
+    "Hassan": (
+        "https://hassan.nic.in/en/agriculture/"
+    ),
+    "Kodagu": (
+        "https://kodagu.nic.in/en/department-of-agriculture/"
+    ),
+    "Chitradurga": (
+        "https://chitradurga.nic.in/en/agriculture/"
+    ),
+    "Bengaluru Urban": (
+        "https://bengaluruurban.nic.in/en/departments/agriculture-department/"
+    ),
+    "Bengaluru South": (
+        "https://bengalurusouth.nic.in/en/agriculture-department/"
+    )
+}
 
 # =====================================
-# SAMPLE CONTACT DATABASE
+# FETCH LIVE DATA
 # =====================================
 
-COLUMNS = [
-    "district",
-    "taluk",
-    "service",
-    "office_name",
-    "contact_person",
-    "phone",
-    "whatsapp",
-    "address",
-    "working_hours"
-]
+@st.cache_data(ttl=3600, show_spinner=False)
+def fetch_live_data(url):
 
-SAMPLE_DATA = [
-    {
-        "district": "Hassan",
-        "taluk": "Hassan",
-        "service": "Agriculture Office",
-        "office_name": "District Agriculture Office",
-        "contact_person": "",
-        "phone": "",
-        "whatsapp": "",
-        "address": "Hassan, Karnataka",
-        "working_hours": "Monday-Friday"
-    },
-    {
-        "district": "Hassan",
-        "taluk": "Arsikere",
-        "service": "Soil Testing",
-        "office_name": "Soil Testing Support",
-        "contact_person": "",
-        "phone": "",
-        "whatsapp": "",
-        "address": "Arsikere, Hassan",
-        "working_hours": "Office hours"
-    },
-    {
-        "district": "Bengaluru Urban",
-        "taluk": "Bengaluru North",
-        "service": "Agriculture Office",
-        "office_name": "Local Agriculture Support",
-        "contact_person": "",
-        "phone": "",
-        "whatsapp": "",
-        "address": "Bengaluru, Karnataka",
-        "working_hours": "Office hours"
+    headers = {
+        "User-Agent": (
+            "Mozilla/5.0 (compatible; FarmerSupportApp/1.0)"
+        )
     }
-]
 
-# Create CSV automatically if missing
-if not DATA_PATH.exists():
-    pd.DataFrame(SAMPLE_DATA, columns=COLUMNS).to_csv(
-        DATA_PATH,
-        index=False
+    response = requests.get(
+        url,
+        headers=headers,
+        timeout=20
     )
 
-# =====================================
-# LOAD DATABASE
-# =====================================
+    response.raise_for_status()
 
-@st.cache_data
-def load_contacts(file_path, modified_time):
-    return pd.read_csv(
-        file_path,
-        dtype=str,
-        encoding="utf-8-sig"
-    ).fillna("")
-
-
-try:
-    data = load_contacts(
-        str(DATA_PATH),
-        DATA_PATH.stat().st_mtime
+    # Extract HTML tables
+    tables = pd.read_html(
+        StringIO(response.text)
     )
-except Exception as error:
-    st.error(f"Unable to load contact database: {error}")
-    st.stop()
+
+    return tables
+
 
 # =====================================
-# PAGE HEADER
+# HEADER
 # =====================================
 
-st.title("👨‍🌾 Farmer Support & Local Guidance")
+st.title("🌾 Live Farmer Support & Guidance")
 
 st.write(
-    "Find agricultural offices, soil testing services "
-    "and local farming guidance."
+    "Find agriculture department contacts "
+    "published on official Karnataka district websites."
 )
 
 st.info(
-    "Select your district and taluk to find "
-    "available agricultural support services."
+    "Information is fetched from government websites. "
+    "Availability depends on the district website."
 )
 
 # =====================================
-# VALIDATE DATABASE
+# DISTRICT SELECTION
 # =====================================
 
-missing = [
-    column for column in COLUMNS
-    if column not in data.columns
-]
+st.subheader("📍 Select Your District")
 
-if missing:
-    st.error(
-        "Missing CSV columns: " + ", ".join(missing)
-    )
-    st.stop()
-
-if data.empty:
-    st.warning("No contact records available.")
-    st.stop()
-
-# =====================================
-# SEARCH AND FILTER
-# =====================================
-
-st.subheader("🔍 Search Local Support")
-
-col1, col2 = st.columns(2)
-
-districts = sorted(
-    data["district"].dropna().unique().tolist()
+district = st.selectbox(
+    "Choose Karnataka District",
+    ["Select District"] + sorted(DISTRICT_SOURCES.keys())
 )
 
-with col1:
-    district = st.selectbox(
-        "Select District",
-        ["All Districts"] + districts
+# =====================================
+# FETCH AND DISPLAY
+# =====================================
+
+if district != "Select District":
+
+    url = DISTRICT_SOURCES[district]
+
+    st.divider()
+
+    st.subheader(
+        f"🏢 Agriculture Department - {district}"
     )
 
-filtered = data.copy()
-
-if district != "All Districts":
-    filtered = filtered[
-        filtered["district"] == district
-    ]
-
-taluks = sorted(
-    filtered["taluk"].dropna().unique().tolist()
-)
-
-with col2:
-    taluk = st.selectbox(
-        "Select Taluk",
-        ["All Taluks"] + taluks
+    st.markdown(
+        f"[Open Official Government Website]({url})"
     )
 
-if taluk != "All Taluks":
-    filtered = filtered[
-        filtered["taluk"] == taluk
-    ]
+    try:
 
-services = sorted(
-    filtered["service"].dropna().unique().tolist()
-)
+        with st.spinner(
+            "Fetching latest published information..."
+        ):
 
-service = st.selectbox(
-    "Select Service",
-    ["All Services"] + services
-)
+            tables = fetch_live_data(url)
 
-if service != "All Services":
-    filtered = filtered[
-        filtered["service"] == service
-    ]
+        if not tables:
 
-search = st.text_input(
-    "Search by office name",
-    placeholder="Enter office name..."
-)
+            st.warning(
+                "No contact tables were found. "
+                "Please visit the official website."
+            )
 
-if search:
-    filtered = filtered[
-        filtered["office_name"].str.contains(
-            search,
-            case=False,
-            na=False
+        else:
+
+            st.success(
+                "Government website accessed successfully!"
+            )
+
+            st.caption(
+                "Last fetched: " +
+                datetime.now().strftime("%d-%m-%Y %I:%M %p")
+            )
+
+            displayed = 0
+
+            for index, table in enumerate(tables):
+
+                table = table.fillna("")
+
+                table.columns = [
+                    str(col) for col in table.columns
+                ]
+
+                # Check whether the table appears
+                # to contain contact information
+
+                combined = " ".join(
+                    table.columns.tolist()
+                ).lower()
+
+                values = " ".join(
+                    table.astype(str).values.flatten()
+                ).lower()
+
+                contact_keywords = [
+                    "phone",
+                    "mobile",
+                    "contact",
+                    "number",
+                    "officer",
+                    "designation",
+                    "email"
+                ]
+
+                if (
+                    any(word in combined for word in contact_keywords)
+                    or re.search(r"\b\d{10}\b", values)
+                ):
+
+                    st.markdown(
+                        f"### 📞 Government Contact Table {index + 1}"
+                    )
+
+                    st.dataframe(
+                        table,
+                        use_container_width=True,
+                        hide_index=True
+                    )
+
+                    displayed += 1
+
+            if displayed == 0:
+
+                st.warning(
+                    "The website loaded, but no recognizable "
+                    "contact table was detected automatically."
+                )
+
+                st.write(
+                    "Open the official government website "
+                    "to view its published information."
+                )
+
+    except requests.exceptions.Timeout:
+
+        st.error(
+            "Government website took too long to respond."
         )
-    ]
+
+    except requests.exceptions.RequestException as error:
+
+        st.error(
+            f"Unable to connect to government website: {error}"
+        )
+
+    except ValueError:
+
+        st.warning(
+            "The website did not provide readable HTML tables."
+        )
+
+    except Exception as error:
+
+        st.error(
+            f"Unable to process government information: {error}"
+        )
 
 # =====================================
-# CONTACT DISPLAY
+# ALL AVAILABLE SOURCES
 # =====================================
 
 st.divider()
 
-st.subheader("📞 Available Support Contacts")
+st.subheader("🌐 Official District Agriculture Websites")
 
-st.write(
-    f"Total contacts found: {len(filtered)}"
-)
+for name, website in DISTRICT_SOURCES.items():
 
-
-def clean_number(number):
-    return re.sub(r"\D", "", str(number))
-
-
-if filtered.empty:
-
-    st.warning(
-        "No matching support services found. "
-        "Try another district or taluk."
+    st.markdown(
+        f"- **{name}:** [View official information]({website})"
     )
-
-else:
-
-    for _, row in filtered.iterrows():
-
-        with st.container(border=True):
-
-            st.markdown(
-                f"### 🏢 {row['office_name']}"
-            )
-
-            st.write(
-                f"**Service:** {row['service']}"
-            )
-
-            st.write(
-                f"**District:** {row['district']}"
-            )
-
-            st.write(
-                f"**Taluk:** {row['taluk']}"
-            )
-
-            if row["contact_person"]:
-                st.write(
-                    f"**Officer:** {row['contact_person']}"
-                )
-
-            if row["address"]:
-                st.write(
-                    f"📍 **Address:** {row['address']}"
-                )
-
-            if row["working_hours"]:
-                st.write(
-                    f"🕒 **Working Hours:** {row['working_hours']}"
-                )
-
-            phone = clean_number(row["phone"])
-            whatsapp = clean_number(row["whatsapp"])
-
-            c1, c2 = st.columns(2)
-
-            with c1:
-                if len(phone) == 10:
-                    st.link_button(
-                        "📞 Call Now",
-                        f"tel:+91{phone}"
-                    )
-                else:
-                    st.caption("Phone number unavailable")
-
-            with c2:
-                if len(whatsapp) == 12 and whatsapp.startswith("91"):
-                    st.link_button(
-                        "💬 WhatsApp",
-                        f"https://wa.me/{whatsapp}"
-                    )
-                else:
-                    st.caption("WhatsApp unavailable")
-
-# =====================================
-# FARMER HELP SECTION
-# =====================================
-
-st.divider()
-
-st.subheader("🌱 How Can We Help You?")
-
-st.write(
-    "Contact your local agricultural support office "
-    "for assistance with:"
-)
-
-col1, col2 = st.columns(2)
-
-with col1:
-    st.markdown("""
-    - Soil testing
-    - Crop selection
-    - Fertilizer guidance
-    - Pest management
-    """)
-
-with col2:
-    st.markdown("""
-    - Irrigation guidance
-    - Government schemes
-    - Crop disease support
-    - Farming techniques
-    """)
 
 # =====================================
 # FOOTER
@@ -331,10 +239,10 @@ with col2:
 st.divider()
 
 st.caption(
-    "Smart Agriculture AI | Farmer Support System"
+    "Smart Agriculture AI | Live Farmer Support"
 )
 
 st.caption(
-    "Contact information should be verified "
-    "before farmers rely on it."
+    "Government website information may change. "
+    "Please verify contact details before calling."
 )
