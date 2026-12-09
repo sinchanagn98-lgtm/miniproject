@@ -433,9 +433,9 @@ with c1:
     st.markdown("""
     <div class="benefit-box">
 
-        <div class="benefit-title">
+         class="benefit-title">
             🌾 Easy Access
-        </div>
+    
 
         <div class="benefit-description">
             Agricultural information available
