@@ -1,210 +1,143 @@
 
+# ==========================================
+# DISTRICT & TALUK WISE CROP INFORMATION
+# ==========================================
+
 import streamlit as st
-import requests
-from datetime import datetime
 
-st.set_page_config(
-    page_title="Karnataka Agriculture Support",
-    page_icon="🌾",
-    layout="wide"
-)
+st.markdown("""
+<h2 style="text-align:center; color:#087E8B;">
+🌾 District & Taluk Wise Crop Information
+</h2>
+<p style="text-align:center;">
+Get crop information based on your district and taluk.
+</p>
+""", unsafe_allow_html=True)
 
-# Karnataka district list
-DISTRICTS = [
-    "Bagalkote", "Ballari", "Belagavi", "Bengaluru Rural",
-    "Bengaluru Urban", "Bidar", "Chamarajanagar",
-    "Chikkaballapura", "Chikkamagaluru", "Chitradurga",
-    "Dakshina Kannada", "Davanagere", "Dharwad", "Gadag",
-    "Hassan", "Haveri", "Kalaburagi", "Kodagu", "Kolar",
-    "Koppal", "Mandya", "Mysuru", "Raichur", "Ramanagara",
-    "Shivamogga", "Tumakuru", "Udupi", "Uttara Kannada",
-    "Vijayapura", "Vijayanagara", "Yadgir"
-]
+# District and Taluk Crop Database
 
-# Verified contact records available initially
-CONTACTS = {
-    "Chitradurga": {
-        "District Agriculture Officer": "8277930950",
-        "Chitradurga Taluk Officer": "8277930980",
-        "Challakere Officer": "8277930961",
-        "Hiriyur Officer": "8277930996",
-        "Holalkere Officer": "8277931025",
-        "Hosadurga Officer": "8277931038",
-        "Molakalmuru Officer": "8277931049"
+crop_data = {
+    "Hassan": {
+        "Hassan": ["Ragi", "Paddy", "Maize", "Coconut"],
+        "Arasikere": ["Coconut", "Ragi", "Maize"],
+        "Belur": ["Coffee", "Paddy", "Arecanut"],
+        "Channarayapatna": ["Ragi", "Maize", "Pulses"],
+        "Sakleshpur": ["Coffee", "Pepper", "Cardamom"],
+        "Alur": ["Coffee", "Paddy", "Arecanut"],
+        "Arkalgud": ["Paddy", "Coconut", "Ragi"],
+        "Holenarasipura": ["Paddy", "Ragi", "Sugarcane"],
     },
-    "Uttara Kannada": {
-        "District Agriculture Office": "08382-227377",
-        "Additional Contact": "08382-226367"
+
+    "Mysuru": {
+        "Mysuru": ["Ragi", "Paddy", "Maize"],
+        "Nanjangud": ["Cotton", "Paddy", "Sugarcane"],
+        "Hunsur": ["Maize", "Ragi", "Tobacco"],
+        "T Narasipura": ["Paddy", "Sugarcane", "Banana"],
     },
+
     "Bengaluru Urban": {
-        "Joint Director of Agriculture": "080-26711594"
+        "Bengaluru North": ["Ragi", "Vegetables", "Maize"],
+        "Bengaluru South": ["Ragi", "Vegetables", "Flowers"],
+        "Bengaluru East": ["Vegetables", "Ragi", "Maize"],
+    },
+
+    "Mandya": {
+        "Mandya": ["Sugarcane", "Paddy", "Ragi"],
+        "Maddur": ["Paddy", "Sugarcane", "Coconut"],
+        "Malavalli": ["Ragi", "Paddy", "Sugarcane"],
+        "Pandavapura": ["Paddy", "Sugarcane", "Maize"],
+    },
+
+    "Belagavi": {
+        "Belagavi": ["Sugarcane", "Maize", "Soybean"],
+        "Athani": ["Sugarcane", "Jowar", "Grapes"],
+        "Gokak": ["Sugarcane", "Cotton", "Maize"],
+        "Bailhongal": ["Maize", "Jowar", "Pulses"],
     }
 }
 
-# Header
-st.title("🌾 Karnataka Agricultural Support Services")
-st.write(
-    "Find agricultural assistance, government schemes, "
-    "weather information and farmer support contacts."
+# District Selection
+
+district = st.selectbox(
+    "📍 Select Your District",
+    list(crop_data.keys())
 )
 
-st.divider()
+# Taluk Selection
 
-# Farmer details
-st.subheader("📍 Select Your Location")
+taluk = st.selectbox(
+    "🏡 Select Your Taluk",
+    list(crop_data[district].keys())
+)
 
-col1, col2 = st.columns(2)
+# Display Crop Information
 
-with col1:
-    district = st.selectbox(
-        "Select District",
-        ["Select District"] + DISTRICTS
-    )
+st.markdown("---")
 
-with col2:
-    taluk = st.text_input(
-        "Enter Your Taluk",
-        placeholder="Example: Hassan, Belur, Arsikere"
-    )
+st.subheader("🌱 Crop Information")
 
-if district != "Select District":
-    st.success(f"Selected District: {district}")
+st.write("**District:**", district)
+st.write("**Taluk:**", taluk)
 
-    st.subheader("📞 Agricultural Support Contacts")
+crops = crop_data[district][taluk]
 
-    district_contacts = CONTACTS.get(district, {})
+st.success("Crops commonly grown in this area:")
 
-    if district_contacts:
-        for designation, number in district_contacts.items():
-            st.write(f"**{designation}:** {number}")
-    else:
-        st.info(
-            "District-specific verified officer numbers "
-            "are not available in this initial database."
-        )
+for crop in crops:
+    st.markdown(f"🌾 **{crop}**")
 
-    st.markdown(
-        "[Find official district agriculture information]"
-        "(https://raitamitra.karnataka.gov.in/)"
-    )
+# Government Agriculture Helpdesk
 
-    st.markdown(
-        "[Karnataka Panchatantra employee/contact directory]"
-        "(https://panchatantra.karnataka.gov.in/USER_MODULE/userLogin/loadContactUs)"
-    )
-
-    st.divider()
-
-    # Weather
-    st.subheader("🌦️ Live Weather Information")
-
-    st.write("Enter the latitude and longitude of your area.")
-
-    c1, c2 = st.columns(2)
-
-    with c1:
-        latitude = st.number_input(
-            "Latitude",
-            value=13.0033,
-            format="%.4f"
-        )
-
-    with c2:
-        longitude = st.number_input(
-            "Longitude",
-            value=76.1004,
-            format="%.4f"
-        )
-
-    if st.button("Get Live Weather"):
-        try:
-            url = "https://api.open-meteo.com/v1/forecast"
-
-            params = {
-                "latitude": latitude,
-                "longitude": longitude,
-                "current": "temperature_2m,relative_humidity_2m,"
-                           "precipitation,wind_speed_10m",
-                "timezone": "Asia/Kolkata"
-            }
-
-            response = requests.get(
-                url,
-                params=params,
-                timeout=15
-            )
-            response.raise_for_status()
-
-            weather = response.json()["current"]
-
-            a, b, c, d = st.columns(4)
-
-            a.metric(
-                "Temperature",
-                f"{weather['temperature_2m']} °C"
-            )
-
-            b.metric(
-                "Humidity",
-                f"{weather['relative_humidity_2m']}%"
-            )
-
-            c.metric(
-                "Rainfall",
-                f"{weather['precipitation']} mm"
-            )
-
-            d.metric(
-                "Wind Speed",
-                f"{weather['wind_speed_10m']} km/h"
-            )
-
-        except Exception as e:
-            st.error(f"Unable to fetch weather: {e}")
-
-    st.divider()
-
-# Farmer helpline
-st.subheader("☎️ Karnataka Farmer Helpline")
+st.markdown("---")
 
 st.markdown("""
-### 1800-425-3553
+<h2 style="text-align:center; color:#087E8B;">
+📞 Government Agriculture Helpdesk
+</h2>
+""", unsafe_allow_html=True)
 
-Agriculture Department – Raitha Sahayavani Kendra.
+st.info("""
+Farmers can contact the Karnataka Government Agriculture
+Department to get information about:
 
-Contact the helpline for agricultural problems and scheme-related information.
+- Crop cultivation
+- Crop diseases and pest control
+- Fertilizers and seeds
+- Government agriculture schemes
+- Farmer subsidies
+- Agricultural problems and guidance
 """)
 
-st.divider()
+st.markdown("""
+<div style="
+    background-color:#E1F5E8;
+    padding:20px;
+    border-radius:12px;
+    text-align:center;
+">
+    <h3 style="color:#176B3A;">
+        🌿 Raitha Sahayavani Kendra
+    </h3>
+    <h2 style="color:#087E8B;">
+        1800-425-3553
+    </h2>
+    <p style="color:#176B3A;">
+        Karnataka Government Agriculture Helpline
+    </p>
+    <a href="tel:18004253553"
+       style="
+       background-color:#087E8B;
+       color:white;
+       padding:10px 20px;
+       border-radius:8px;
+       text-decoration:none;
+       font-weight:bold;">
+       📞 Call Agriculture Helpline
+    </a>
+</div>
+""", unsafe_allow_html=True)
 
-# Government schemes
-st.subheader("🏛️ Government Agricultural Services")
-
-services = {
-    "Farmer Registration – FRUITS":
-        "https://fruits.karnataka.gov.in/",
-    "Crop Insurance – Samrakshane":
-        "https://samrakshane.karnataka.gov.in/",
-    "Agriculture Services – K-KISAN":
-        "https://kkisan.karnataka.gov.in/",
-    "Agriculture Department – Raita Mitra":
-        "https://raitamitra.karnataka.gov.in/",
-    "Agricultural Market Prices – eNAM":
-        "https://enam.gov.in/",
-    "PM-KISAN":
-        "https://pmkisan.gov.in/"
-}
-
-for name, link in services.items():
-    st.markdown(f"- [{name}]({link})")
-
-st.divider()
-
-# Current date
 st.caption(
-    f"Last page update: {datetime.now().strftime('%d-%m-%Y %H:%M')}"
-)
-
-st.caption(
-    "Information should be verified with the relevant government department."
+    "Note: Crop lists are sample information for the mini project. "
+    "Actual crop suitability depends on soil, rainfall, season and irrigation."
 )
