@@ -1,77 +1,210 @@
 
+import streamlit as st
 import requests
-import pandas as pd
-from bs4 import BeautifulSoup
+from datetime import datetime
 
-def fetch_agriculture_officers(source_url, taluk_name=""):
-    try:
-        headers = {
-            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0 Safari/537.36"
-        }
+st.set_page_config(
+    page_title="Karnataka Agriculture Support",
+    page_icon="🌾",
+    layout="wide"
+)
 
-        response = requests.get(
-            source_url,
-            headers=headers,
-            timeout=25
+# Karnataka district list
+DISTRICTS = [
+    "Bagalkote", "Ballari", "Belagavi", "Bengaluru Rural",
+    "Bengaluru Urban", "Bidar", "Chamarajanagar",
+    "Chikkaballapura", "Chikkamagaluru", "Chitradurga",
+    "Dakshina Kannada", "Davanagere", "Dharwad", "Gadag",
+    "Hassan", "Haveri", "Kalaburagi", "Kodagu", "Kolar",
+    "Koppal", "Mandya", "Mysuru", "Raichur", "Ramanagara",
+    "Shivamogga", "Tumakuru", "Udupi", "Uttara Kannada",
+    "Vijayapura", "Vijayanagara", "Yadgir"
+]
+
+# Verified contact records available initially
+CONTACTS = {
+    "Chitradurga": {
+        "District Agriculture Officer": "8277930950",
+        "Chitradurga Taluk Officer": "8277930980",
+        "Challakere Officer": "8277930961",
+        "Hiriyur Officer": "8277930996",
+        "Holalkere Officer": "8277931025",
+        "Hosadurga Officer": "8277931038",
+        "Molakalmuru Officer": "8277931049"
+    },
+    "Uttara Kannada": {
+        "District Agriculture Office": "08382-227377",
+        "Additional Contact": "08382-226367"
+    },
+    "Bengaluru Urban": {
+        "Joint Director of Agriculture": "080-26711594"
+    }
+}
+
+# Header
+st.title("🌾 Karnataka Agricultural Support Services")
+st.write(
+    "Find agricultural assistance, government schemes, "
+    "weather information and farmer support contacts."
+)
+
+st.divider()
+
+# Farmer details
+st.subheader("📍 Select Your Location")
+
+col1, col2 = st.columns(2)
+
+with col1:
+    district = st.selectbox(
+        "Select District",
+        ["Select District"] + DISTRICTS
+    )
+
+with col2:
+    taluk = st.text_input(
+        "Enter Your Taluk",
+        placeholder="Example: Hassan, Belur, Arsikere"
+    )
+
+if district != "Select District":
+    st.success(f"Selected District: {district}")
+
+    st.subheader("📞 Agricultural Support Contacts")
+
+    district_contacts = CONTACTS.get(district, {})
+
+    if district_contacts:
+        for designation, number in district_contacts.items():
+            st.write(f"**{designation}:** {number}")
+    else:
+        st.info(
+            "District-specific verified officer numbers "
+            "are not available in this initial database."
         )
 
-        response.raise_for_status()
+    st.markdown(
+        "[Find official district agriculture information]"
+        "(https://raitamitra.karnataka.gov.in/)"
+    )
 
-        soup = BeautifulSoup(response.text, "html.parser")
+    st.markdown(
+        "[Karnataka Panchatantra employee/contact directory]"
+        "(https://panchatantra.karnataka.gov.in/USER_MODULE/userLogin/loadContactUs)"
+    )
 
-        all_rows = []
+    st.divider()
 
-        for table in soup.find_all("table"):
-            rows = table.find_all("tr")
+    # Weather
+    st.subheader("🌦️ Live Weather Information")
 
-            if not rows:
-                continue
+    st.write("Enter the latitude and longitude of your area.")
 
-            headers_row = [
-                cell.get_text(" ", strip=True)
-                for cell in rows[0].find_all(["th", "td"])
-            ]
+    c1, c2 = st.columns(2)
 
-            for row in rows[1:]:
-                cells = [
-                    cell.get_text(" ", strip=True)
-                    for cell in row.find_all(["th", "td"])
-                ]
+    with c1:
+        latitude = st.number_input(
+            "Latitude",
+            value=13.0033,
+            format="%.4f"
+        )
 
-                if len(cells) != len(headers_row):
-                    continue
+    with c2:
+        longitude = st.number_input(
+            "Longitude",
+            value=76.1004,
+            format="%.4f"
+        )
 
-                record = dict(zip(headers_row, cells))
+    if st.button("Get Live Weather"):
+        try:
+            url = "https://api.open-meteo.com/v1/forecast"
 
-                if any(record.values()):
-                    all_rows.append(record)
+            params = {
+                "latitude": latitude,
+                "longitude": longitude,
+                "current": "temperature_2m,relative_humidity_2m,"
+                           "precipitation,wind_speed_10m",
+                "timezone": "Asia/Kolkata"
+            }
 
-        if not all_rows:
-            return None, "No officer records found on the source website."
+            response = requests.get(
+                url,
+                params=params,
+                timeout=15
+            )
+            response.raise_for_status()
 
-        df = pd.DataFrame(all_rows)
+            weather = response.json()["current"]
 
-        if taluk_name.strip():
-            searchable = df.astype(str).agg(" ".join, axis=1)
+            a, b, c, d = st.columns(4)
 
-            matched = searchable.str.contains(
-                taluk_name.strip(),
-                case=False,
-                regex=False
+            a.metric(
+                "Temperature",
+                f"{weather['temperature_2m']} °C"
             )
 
-            filtered_df = df[matched]
+            b.metric(
+                "Humidity",
+                f"{weather['relative_humidity_2m']}%"
+            )
 
-            if not filtered_df.empty:
-                df = filtered_df
+            c.metric(
+                "Rainfall",
+                f"{weather['precipitation']} mm"
+            )
 
-        return df, None
+            d.metric(
+                "Wind Speed",
+                f"{weather['wind_speed_10m']} km/h"
+            )
 
-    except requests.exceptions.Timeout:
-        return None, "The source website took too long to respond."
+        except Exception as e:
+            st.error(f"Unable to fetch weather: {e}")
 
-    except requests.exceptions.RequestException as e:
-        return None, f"Website connection failed: {e}"
+    st.divider()
 
-    except Exception as e:
-        return None, f"Data extraction failed: {e}"
+# Farmer helpline
+st.subheader("☎️ Karnataka Farmer Helpline")
+
+st.markdown("""
+### 1800-425-3553
+
+Agriculture Department – Raitha Sahayavani Kendra.
+
+Contact the helpline for agricultural problems and scheme-related information.
+""")
+
+st.divider()
+
+# Government schemes
+st.subheader("🏛️ Government Agricultural Services")
+
+services = {
+    "Farmer Registration – FRUITS":
+        "https://fruits.karnataka.gov.in/",
+    "Crop Insurance – Samrakshane":
+        "https://samrakshane.karnataka.gov.in/",
+    "Agriculture Services – K-KISAN":
+        "https://kkisan.karnataka.gov.in/",
+    "Agriculture Department – Raita Mitra":
+        "https://raitamitra.karnataka.gov.in/",
+    "Agricultural Market Prices – eNAM":
+        "https://enam.gov.in/",
+    "PM-KISAN":
+        "https://pmkisan.gov.in/"
+}
+
+for name, link in services.items():
+    st.markdown(f"- [{name}]({link})")
+
+st.divider()
+
+# Current date
+st.caption(
+    f"Last page update: {datetime.now().strftime('%d-%m-%Y %H:%M')}"
+)
+
+st.caption(
+    "Information should be verified with the relevant government department."
+)
