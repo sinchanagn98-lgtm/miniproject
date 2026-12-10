@@ -19,7 +19,21 @@ st.markdown(
     """
     <style>
     .stApp {
-        background-color:black;
+        background-color: #F3F8F1;
+    }
+
+    [data-testid="stAppViewContainer"] {
+        background-color: #F3F8F1;
+    }
+
+    .stApp p,
+    .stApp label,
+    .stApp [data-testid="stMarkdownContainer"] {
+        color: #304638;
+    }
+
+    h2, h3 {
+        color: #245C3B !important;
     }
 
     .main .block-container {
@@ -48,28 +62,50 @@ st.markdown(
         margin-bottom: 0;
     }
 
+    /* GREEN METRIC CARDS */
+
+    div[data-testid="stMetric"] {
+        background: linear-gradient(135deg, #164B35, #278653) !important;
+        padding: 20px;
+        border-radius: 15px;
+        border: 1px solid #278653;
+        box-shadow: 0 4px 12px rgba(0, 60, 30, 0.15);
+    }
+
+    div[data-testid="stMetric"] label,
+    div[data-testid="stMetric"] [data-testid="stMetricLabel"] {
+        color: #E8F5E9 !important;
+        font-weight: 600;
+    }
+
+    div[data-testid="stMetric"] [data-testid="stMetricValue"] {
+        color: #FFFFFF !important;
+        font-size: 32px;
+        font-weight: bold;
+    }
+
+    div[data-testid="stMetric"] [data-testid="stMetricDelta"] {
+        color: #FFFFFF !important;
+    }
+
+    /* SCHEME CARDS */
+
     div[data-testid="stVerticalBlockBorderWrapper"] {
         background-color: #FFFFFF;
         border: 1px solid #DCE8DC;
         border-radius: 15px;
     }
 
-    div[data-testid="stMetric"] {
-        background: #FFFFFF;
-        padding: 16px;
-        border-radius: 12px;
-        border: 1px solid #DDE8DD;
+    div[data-testid="stVerticalBlockBorderWrapper"] p {
+        color: #304638 !important;
     }
 
-    div[data-baseweb="input"] > div,
-    div[data-baseweb="select"] > div {
-        background-color: #FFFFFF;
-        border-color: #D5E2D5;
-        border-radius: 9px;
+    div[data-testid="stVerticalBlockBorderWrapper"] h3 {
+        color: #176B3A !important;
     }
 
-    h2, h3 {
-        color: #245C3B;
+    div[data-testid="stCaptionContainer"] {
+        color: #52705B !important;
     }
 
     .scheme-footer {
@@ -260,70 +296,10 @@ st.markdown(
 )
 
 # ==========================================
-# SEARCH AND FILTER
+# DISPLAY ALL SCHEMES
 # ==========================================
 
-st.subheader("🔍 Find Farmer Schemes")
-
-col1, col2, col3 = st.columns(3)
-
-with col1:
-    search = st.text_input(
-        "Search scheme",
-        placeholder="Enter scheme name..."
-    )
-
-with col2:
-    categories = ["All"] + sorted({
-        scheme["category"] for scheme in schemes
-    })
-
-    selected_category = st.selectbox(
-        "Select Category",
-        categories
-    )
-
-with col3:
-    governments = ["All"] + sorted({
-        scheme["government"] for scheme in schemes
-    })
-
-    selected_government = st.selectbox(
-        "Select Government",
-        governments
-    )
-
-# ==========================================
-# FILTER SCHEMES
-# ==========================================
-
-filtered_schemes = []
-
-for scheme in schemes:
-
-    searchable_text = " ".join([
-        scheme["name"],
-        scheme["info"],
-        scheme["purpose"],
-        scheme["who"],
-        scheme["category"],
-        scheme["government"]
-    ]).casefold()
-
-    matches_search = search.casefold() in searchable_text
-
-    matches_category = (
-        selected_category == "All"
-        or scheme["category"] == selected_category
-    )
-
-    matches_government = (
-        selected_government == "All"
-        or scheme["government"] == selected_government
-    )
-
-    if matches_search and matches_category and matches_government:
-        filtered_schemes.append(scheme)
+filtered_schemes = schemes
 
 # ==========================================
 # SCHEME COUNT
@@ -341,7 +317,7 @@ with col1:
 
 with col2:
     st.metric(
-        "Matching Schemes",
+        "Schemes Displayed",
         len(filtered_schemes)
     )
 
@@ -353,52 +329,44 @@ st.divider()
 
 st.subheader("🌱 Available Government Schemes")
 
-if filtered_schemes:
+for i in range(0, len(filtered_schemes), 2):
 
-    for i in range(0, len(filtered_schemes), 2):
+    card_columns = st.columns(2, gap="large")
 
-        card_columns = st.columns(2, gap="large")
+    for column, scheme in zip(
+        card_columns,
+        filtered_schemes[i:i + 2]
+    ):
 
-        for column, scheme in zip(
-            card_columns,
-            filtered_schemes[i:i + 2]
-        ):
+        with column:
 
-            with column:
+            with st.container(border=True):
 
-                with st.container(border=True):
+                st.markdown(
+                    f"### {scheme['icon']} {scheme['name']}"
+                )
 
-                    st.markdown(
-                        f"### {scheme['icon']} {scheme['name']}"
-                    )
+                st.caption(
+                    f"{scheme['category']} | {scheme['government']}"
+                )
 
-                    st.caption(
-                        f"{scheme['category']}  |  {scheme['government']}"
-                    )
+                st.markdown(
+                    f"**Information**  \n{scheme['info']}"
+                )
 
-                    st.markdown(
-                        f"**Information**  \n{scheme['info']}"
-                    )
+                st.markdown(
+                    f"**Purpose**  \n{scheme['purpose']}"
+                )
 
-                    st.markdown(
-                        f"**Purpose**  \n{scheme['purpose']}"
-                    )
+                st.markdown(
+                    f"**Who can apply**  \n{scheme['who']}"
+                )
 
-                    st.markdown(
-                        f"**Who can apply**  \n{scheme['who']}"
-                    )
-
-                    st.link_button(
-                        "🌐 Visit Official Website",
-                        scheme["website"],
-                        use_container_width=True
-                    )
-
-else:
-
-    st.warning(
-        "No schemes found. Try changing your search or filters."
-    )
+                st.link_button(
+                    "🌐 Visit Official Website",
+                    scheme["website"],
+                    use_container_width=True
+                )
 
 # ==========================================
 # FARMER REGISTRATION PORTALS
