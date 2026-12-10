@@ -19,17 +19,17 @@ st.markdown(
     """
     <style>
     .stApp {
-        background-color: #F3F8F1;
+        background-color: black;
     }
 
     [data-testid="stAppViewContainer"] {
-        background-color: #F3F8F1;
+        background-color: light green;
     }
 
     .stApp p,
     .stApp label,
     .stApp [data-testid="stMarkdownContainer"] {
-        color: #304638;
+        color: light green;
     }
 
     h2, h3 {
