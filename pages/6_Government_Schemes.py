@@ -19,7 +19,7 @@ st.markdown(
     """
     <style>
     .stApp {
-        background-color: #F4F8F2;
+        background-color:black;
     }
 
     .main .block-container {
